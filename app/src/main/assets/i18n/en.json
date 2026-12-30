@@ -13913,7 +13913,11 @@
     "onboarding.signIn.title": "Sign in to Openagent",
     "onboarding.signIn.subtitle": "Use Google, Email, Phone OTP, or continue as Guest. Your local Linux workspace works either way.",
     "onboarding.cliSetup.title": "Official Coding CLIs",
-    "onboarding.cliSetup.subtitle": "Antigravity, OpenAI Codex, Claude Code, OpenCode, DeepSeek Harness & Jarvis Live."
+    "onboarding.cliSetup.subtitle": "Antigravity, OpenAI Codex, Claude Code, OpenCode, DeepSeek Harness & Jarvis Live.",
+    "pluginHub.title": "Plugin Hub (25k+)",
+    "pluginHub.subtitle": "Codex, Claude Code, Antigravity & DeepSeek Marketplace Hub",
+    "v4Studio.title": "v4 Autonomous Studio",
+    "v4Studio.subtitle": "Swarm worktrees, self-healing APK builder, FTS5 memory, co-pilot & workflows"
   },
   "notes": {
     "settings.language.aiOff": "Segmented button: the agent picks its reply language",
