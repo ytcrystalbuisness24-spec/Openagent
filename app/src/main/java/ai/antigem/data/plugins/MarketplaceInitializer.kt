@@ -8,8 +8,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import org.json.JSONArray
-import org.json.JSONObject
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import java.io.File
 
 /**
@@ -21,6 +22,24 @@ object MarketplaceInitializer {
     private const val TAG = "MarketplaceInitializer"
     private const val PREF_NAME = "openagent_marketplace_init"
     private const val KEY_INIT_VERSION = "init_version_v1"
+
+    private val prettyJson = Json { prettyPrint = true; encodeDefaults = true }
+
+    @Serializable
+    private data class ClaudeMarketplacesFile(val marketplaces: List<String>)
+
+    @Serializable
+    private data class AgyMarketplacesFile(
+        val default_marketplaces: List<String>,
+        val community_registries: List<String>
+    )
+
+    @Serializable
+    private data class AgyRegistryStub(
+        val repo: String,
+        val url: String,
+        val lazy: Boolean = true
+    )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -125,10 +144,7 @@ object MarketplaceInitializer {
         File(claudeDir, "plugins").mkdirs()
         val cfgFile = File(claudeDir, "marketplaces.json")
         if (!cfgFile.exists()) {
-            val arr = JSONArray()
-            CLAUDE_MARKETPLACES.forEach { arr.put(it) }
-            val root = JSONObject().put("marketplaces", arr)
-            cfgFile.writeText(root.toString(2))
+            cfgFile.writeText(prettyJson.encodeToString(ClaudeMarketplacesFile(CLAUDE_MARKETPLACES)))
         }
     }
 
@@ -139,11 +155,14 @@ object MarketplaceInitializer {
 
         val registryFile = File(geminiCfg, "marketplaces.json")
         if (!registryFile.exists()) {
-            val root = JSONObject().apply {
-                put("default_marketplaces", JSONArray(AGY_OFFICIAL_MARKETPLACES))
-                put("community_registries", JSONArray(AGY_COMMUNITY_REPOS.map { it.first }))
-            }
-            registryFile.writeText(root.toString(2))
+            registryFile.writeText(
+                prettyJson.encodeToString(
+                    AgyMarketplacesFile(
+                        default_marketplaces = AGY_OFFICIAL_MARKETPLACES,
+                        community_registries = AGY_COMMUNITY_REPOS.map { it.first }
+                    )
+                )
+            )
         }
 
         // Write lightweight pre-linked registry stubs so agy resolves community skill bundles on demand
@@ -153,11 +172,13 @@ object MarketplaceInitializer {
             if (!targetDir.exists()) {
                 targetDir.mkdirs()
                 File(targetDir, ".openagent-registry.json").writeText(
-                    JSONObject()
-                        .put("repo", repo)
-                        .put("url", "https://github.com/$repo")
-                        .put("lazy", true)
-                        .toString(2)
+                    prettyJson.encodeToString(
+                        AgyRegistryStub(
+                            repo = repo,
+                            url = "https://github.com/$repo",
+                            lazy = true
+                        )
+                    )
                 )
             }
         }

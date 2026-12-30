@@ -16,8 +16,9 @@ object PromptExpansion {
 
     /** The rest is the user's question, including any examples of other slash commands. */
     internal fun withGuide(text: String, guide: String): String {
-        val start = text.indexOf('/')
-        val end = start + 1 + AntiGemGuide.COMMAND.length
+        val range = AntiGemGuide.matchedRange(text)
+        val start = range?.first ?: text.indexOf('/')
+        val end = range?.let { it.last + 1 } ?: (start + 1 + AntiGemGuide.COMMAND.length)
         return text.substring(0, start) + labeled(text.substring(start, end), guide) + text.substring(end)
     }
 
@@ -71,10 +72,7 @@ object PromptExpansion {
     /** Where [text] (as the user typed it) has a command that expands: an enabled plugin's `/plu:` or a custom command. For highlighting. */
     fun commandRanges(text: String): List<IntRange> {
         if (!text.contains('/')) return emptyList()
-        if (AntiGemGuide.question(text) != null) {
-            val start = text.indexOf('/')
-            return listOf(start..start + AntiGemGuide.COMMAND.length)
-        }
+        AntiGemGuide.matchedRange(text)?.let { return listOf(it) }
         return TOKEN.findAll(text).filter { match ->
             val token = match.groupValues[1]
             if (token.startsWith("plu:")) enabledPlugin(token.removePrefix("plu:").substringBefore(':')) != null

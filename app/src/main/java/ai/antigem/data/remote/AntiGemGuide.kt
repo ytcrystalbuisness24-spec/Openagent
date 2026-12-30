@@ -27,6 +27,13 @@ internal object AntiGemGuide {
         return text.substring(match.range.last + 1).trim()
     }
 
+    fun matchedRange(text: String): IntRange? {
+        val match = command.find(text) ?: return null
+        if (CustomSlashCommands.find(COMMAND) != null || CustomSlashCommands.find("antigem") != null) return null
+        val slash = text.indexOf('/', match.range.first)
+        return if (slash >= 0) slash..match.range.last else null
+    }
+
     // One APK per process. Keep only public documentation and successfully verified paths.
     internal class ProcessCache {
         private var documents: Map<String, String>? = null
