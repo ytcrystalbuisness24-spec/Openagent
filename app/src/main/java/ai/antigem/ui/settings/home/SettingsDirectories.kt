@@ -104,6 +104,7 @@ internal fun SettingsDirectory(
             }
         )
         EXTENSIONS -> listOf(null to listOf(
+            link(PLUGIN_HUB, Icons.Outlined.Extension),
             link(SLASH_COMMANDS, SettingsHomeIcons.Slash),
             link(WEBVIEW_EXTENSIONS, SettingsHomeIcons.Extensions),
             link(AGENT_TOOLS, SettingsHomeIcons.Agents)

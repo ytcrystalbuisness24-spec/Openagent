@@ -381,19 +381,25 @@ jobs:
       - name: Prepare release assets
         run: |
           mkdir -p final-release
-          cp release-artifacts/openagent-direct-builds/app-direct-release.apk final-release/Openagent-v1.0.0.apk
+          VER=$(awk '/^Version:/{print $2}' release-artifacts/openagent-direct-builds/release-info.txt)
+          TAG="v${VER}"
+          APK_NAME="Openagent-${TAG}.apk"
+          echo "RELEASE_VER=$VER" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+          echo "RELEASE_APK=$APK_NAME" >> "$GITHUB_ENV"
+          cp release-artifacts/openagent-direct-builds/app-direct-release.apk "final-release/${APK_NAME}"
           ls -lh final-release/
 
-      - name: Publish GitHub Release v1.0.0
+      - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v1.0.0 -R "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload v1.0.0 -R "${{ github.repository }}" --clobber \
-              final-release/Openagent-v1.0.0.apk
+          if gh release view "$RELEASE_TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" -R "${{ github.repository }}" --clobber \
+              "final-release/${RELEASE_APK}"
           else
-            gh release create v1.0.0 -R "${{ github.repository }}" \
-              --title "Openagent v1.0.0 (Ad-Free · Built-In Termux Linux)" \
-              --notes "Openagent v1.0.0 by Hypron Technologies — Ad-Free standalone release with built-in offline Termux Linux & core tools (0 MB extra download), original 5 CLI workspaces (Antigravity, Codex, Claude Code, OpenCode, DeepSeek Harness) with original icons, Guest Workspace mode, Jarvis Live, Local Browser, and 16 KB page-size alignment." \
-              final-release/Openagent-v1.0.0.apk
+            gh release create "$RELEASE_TAG" -R "${{ github.repository }}" \
+              --title "Openagent ${RELEASE_TAG} (v4 Studio · 25k+ Plugin Hub · Built-In Termux Linux)" \
+              --notes "Openagent ${RELEASE_TAG} by Hypron Technologies — Ad-Free release featuring built-in offline Termux Linux, all 5 CLI workspaces (Antigravity, Codex, Claude Code with free sign-up & API key option, OpenCode, DeepSeek Harness), 25,000+ Multi-Agent Plugin Hub, v4 Autonomous Studio (Parallel Worktree Swarm, Self-Healing APK Builder, FTS5 Memory RAG, Jarvis Live Screen Co-Pilot, Workflows, Smart Router), native /btw side-questions, prompt queueing, and Connect to PC." \
+              "final-release/${RELEASE_APK}"
           fi

@@ -131,6 +131,12 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             store.currentConversation.map { it?.agent?.name ?: "none" }.distinctUntilChanged()
                 .collect { ai.antigem.crash.CrashBreadcrumbs.chatAgent = it }
         }
+        // Silent background marketplace setup & v4 router/memory initialization
+        ai.antigem.data.plugins.MarketplaceInitializer.initializeAllSilently(application)
+        ai.antigem.v4.router.SmartModelRouter.init(application)
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { ai.antigem.v4.memory.AgentMemoryDb.get(application).listAll(50) }
+        }
         // Automatically unpack built-in Termux Linux (0 MB download) if present in APK assets and not yet installed,
         // then immediately launch local bridge & install enabled CLIs so none stay stuck Offline / Not installed.
         if (!ai.antigem.BuildConfig.IS_PLAY_FLAVOR &&
@@ -1010,7 +1016,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             prepareContextSend(destination, content, attachments, delivery, prepare = {
                 AntiGemGuide.prepare(getApplication(), question, cloud)
             }) { guide ->
-                val typed = PromptExpansion.withGuide(content, "Active AntiGem agent: ${destination.agent.label()}.\n$guide")
+                val typed = PromptExpansion.withGuide(content, "Active Openagent agent: ${destination.agent.label()}.\n$guide")
                 withSendAttachments(attachments, delivery) {
                     sendExpanded(content, typed, attachments, delivery, destination)
                 }
@@ -1018,8 +1024,9 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             return true
         }
         val jarvis = ai.antigem.data.jarvis.JarvisController
-        val typed = PromptExpansion.expand(content, jarvis = jarvis.isAttached && jarvis.isJarvisTarget(currentConversation.value?.id))
-        return sendExpanded(content, typed, attachments, delivery, destination)
+        ai.antigem.v4.router.SmartModelRouter.route(content, hasLocalModel = false, isNetworkConnected = isNetworkConnected())
+        val baseTyped = PromptExpansion.expand(content, jarvis = jarvis.isAttached && jarvis.isJarvisTarget(currentConversation.value?.id))
+        return sendExpanded(content, baseTyped, attachments, delivery, destination)
     }
 
     /** Backends synchronously take the composer's files. Preserve files added for the next draft. */

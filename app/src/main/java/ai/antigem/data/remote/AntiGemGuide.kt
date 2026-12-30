@@ -16,14 +16,14 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** An explicit help request. Nothing is sent to the bridge until the user invokes it. */
 internal object AntiGemGuide {
-    const val COMMAND = "antigem"
+    const val COMMAND = "openagent"
     private const val ROOT = "skills/antigem"
-    private val command = Regex("""^\s*/antigem(?=\s|$)""", RegexOption.IGNORE_CASE)
+    private val command = Regex("""^\s*/(?:openagent|antigem)(?=\s|$)""", RegexOption.IGNORE_CASE)
 
     fun question(text: String): String? {
         val match = command.find(text) ?: return null
         // Preserve any custom command the user had already created with this name.
-        if (CustomSlashCommands.find(COMMAND) != null) return null
+        if (CustomSlashCommands.find(COMMAND) != null || CustomSlashCommands.find("antigem") != null) return null
         return text.substring(match.range.last + 1).trim()
     }
 
@@ -111,7 +111,7 @@ internal object AntiGemGuide {
             null
         }
         if (path != null && host == activeHost()) {
-            "Use the AntiGem app guide for this request. Read `$path` first (expand ~ to your home directory). " +
+            "Use the Openagent app guide for this request. Read `$path` first (expand ~ to your home directory). " +
                 "Search its references for relevant labels and steps. If the file is inaccessible, use the excerpts below.\n" +
                 excerpts(docs, question, 950)
         } else excerpts(docs, question, 4600)
@@ -124,9 +124,9 @@ internal object AntiGemGuide {
         UNAVAILABLE
     }
 
-    private const val UNAVAILABLE = "The AntiGem guide is unavailable. Explain what you know and flag any uncertain steps."
+    private const val UNAVAILABLE = "The Openagent guide is unavailable. Explain what you know and flag any uncertain steps."
     private val words = Regex("""[\p{L}\p{N}]+""")
-    private val common = setOf("the", "for", "can", "how", "what", "where", "antigem", "settings", "change",
+    private val common = setOf("the", "for", "can", "how", "what", "where", "openagent", "antigem", "settings", "change",
         "with", "from", "this", "and", "any", "app", "do", "to", "in", "is", "my", "an", "on", "of", "it", "me")
 
     /** Keep the page path attached to every matching control, even on models with no file tools. */
@@ -152,7 +152,7 @@ internal object AntiGemGuide {
             }
         }
         return buildString {
-            appendLine("Answer about AntiGem in the user's language. These excerpts describe available features. Current values are unknown. If unsure, suggest Settings search.")
+            appendLine("Answer about Openagent in the user's language. These excerpts describe available features. Current values are unknown. If unsure, suggest Settings search.")
             if (question.isBlank()) appendLine("Offer a short tour and ask what the user wants to do.")
             val selected = hits.sortedByDescending { it.first }.map { it.second }.ifEmpty {
                 docs.getValue("references/app.md").lineSequence().filter { it.startsWith("## ") }

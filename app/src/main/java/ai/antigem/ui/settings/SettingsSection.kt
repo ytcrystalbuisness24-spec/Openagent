@@ -105,6 +105,8 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     PLUGIN_REPOSITORIES({ L.settings.webViewExtensions.repositories }, { L.settings.pluginRepositoriesTab.onlyAddRepositoriesYouTrustPlugins }),
     PLUGIN_AUTHORS({ L.settings.extensions.authors }, { L.settings.pluginRepositoriesTab.allPluginDocsAndExamplesAs }),
     WEBVIEW_EXTENSIONS({ L.settings.extensions.appPlugins }, { L.settings.dialog.installAndManagePluginsMcpTools }),
+    PLUGIN_HUB({ "Plugin Hub (25k+)" }, { "Codex, Claude Code, Antigravity & DeepSeek Marketplace Hub" }),
+    V4_STUDIO({ "v4 Autonomous Studio" }, { "Swarm worktrees, self-healing APK builder, FTS5 memory, co-pilot & workflows" }),
     SLASH_COMMANDS({ L.settings.dialog.slashCommands }, { L.settings.dialog.yourOwnCommandsAndWhatThey }),
     MCP({ L.settings.dialog.mcpServers }, { L.settings.dialog.modelContextProtocolToolsIntegrations }),
     AGY_MCP_CATALOG({ L.settings.cascadeMcpCatalog.cascadeMcpCatalog }, { L.settings.dialog.browseMcpCatalogMarketplace1Click }),
@@ -282,6 +284,8 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
         SERVERS, CONNECT_PC, GITHUB, GITLAB -> CONNECTIONS
         ADB_CONNECT, ANDROID_AUTOMATION, NETWORK_INTERCEPTOR, REA, ANDROID_DEV -> DEVICE_TOOLS
         WEBVIEW_EXTENSIONS, SLASH_COMMANDS, AGENT_TOOLS -> EXTENSIONS
+        PLUGIN_HUB -> EXTENSIONS
+        V4_STUDIO -> AGENTS
         PLUGIN_REPOSITORIES -> WEBVIEW_EXTENSIONS
         PLUGIN_AUTHORS -> PLUGIN_REPOSITORIES
         FILE_PICKER, PROJECT_CHECKPOINTS, BACKUPS, DATA_PROTECTION -> DATA_RECOVERY

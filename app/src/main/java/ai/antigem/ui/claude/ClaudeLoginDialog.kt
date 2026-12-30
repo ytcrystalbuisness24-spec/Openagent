@@ -1,5 +1,11 @@
 package ai.antigem.ui.claude
 
+import ai.antigem.data.local.CustomProviderSpec
+import ai.antigem.data.local.CustomProviderType
+import ai.antigem.data.local.OpenagentCustomProviders
+import ai.antigem.data.local.OpenagentKeyVault
+import ai.antigem.ui.components.AppToastHelper
+import ai.antigem.ui.components.ChatToastType
 import ai.antigem.ui.settings.components.SettingsActions
 import android.content.Intent
 import android.net.Uri
@@ -63,6 +69,9 @@ fun ClaudeLoginDialog(account: ClaudeAccountManager, onDismiss: () -> Unit) {
     var useCode by remember { mutableStateOf(false) }
     var code by remember { mutableStateOf("") }
     var openedFor by remember { mutableStateOf<String?>(null) }
+    var apiKeyInput by remember { mutableStateOf("") }
+    var selectedBaseUrl by remember { mutableStateOf(CustomProviderType.ANTHROPIC_COMPAT.defaultBaseUrl) }
+    var selectedModel by remember { mutableStateOf("claude-sonnet-4-20250514") }
 
     fun open(url: String) {
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -93,7 +102,7 @@ fun ClaudeLoginDialog(account: ClaudeAccountManager, onDismiss: () -> Unit) {
                 val l = login
                 if (l == null) {
                     Text(
-                        L.claude.login.chooseHowYouPayForClaude,
+                        "Sign in with a free Claude account, Pro/Max subscription, or your own API key (Anthropic, OpenRouter, or custom endpoint).",
                         fontSize = 13.5.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
                     )
@@ -105,12 +114,80 @@ fun ClaudeLoginDialog(account: ClaudeAccountManager, onDismiss: () -> Unit) {
                     ) {
                         androidx.compose.material3.Icon(Icons.Outlined.WorkspacePremium, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(L.claude.login.claudeSubscriptionProMax)
+                        Text("Claude Account Sign In / Free Plan")
+                    }
+                    OutlinedButton(
+                        onClick = { open("https://claude.ai/login?returnTo=%2Fsettings") },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        androidx.compose.material3.Icon(Icons.Outlined.OpenInBrowser, null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Create Free Claude Account (Web)")
                     }
                     OutlinedButton(onClick = { account.startLogin("console") }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
                         androidx.compose.material3.Icon(Icons.Outlined.Key, null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(L.claude.login.anthropicConsoleApiBilling)
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Or paste an API Key directly (no Pro/Max plan required):",
+                        fontSize = 12.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = ClaudeAccent
+                    )
+                    OutlinedTextField(
+                        value = apiKeyInput,
+                        onValueChange = { apiKeyInput = it },
+                        singleLine = true,
+                        label = { Text("API Key (sk-ant-... or OpenRouter/Universal)") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = selectedBaseUrl,
+                        onValueChange = { selectedBaseUrl = it },
+                        singleLine = true,
+                        label = { Text("Base URL") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = selectedModel,
+                        onValueChange = { selectedModel = it },
+                        singleLine = true,
+                        label = { Text("Model ID") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    SettingsActions {
+                        TextButton(onClick = { open("https://console.anthropic.com/settings/keys") }) {
+                            Text("Get API Key", fontSize = 12.sp)
+                        }
+                        Button(
+                            onClick = {
+                                val trimmed = apiKeyInput.trim()
+                                if (trimmed.isNotEmpty()) {
+                                    OpenagentKeyVault.setKey(context, "ANTHROPIC_API_KEY", trimmed)
+                                    val isOpenRouter = trimmed.startsWith("sk-or-") || selectedBaseUrl.contains("openrouter", ignoreCase = true)
+                                    val providerType = if (isOpenRouter) CustomProviderType.OPENROUTER else CustomProviderType.ANTHROPIC_COMPAT
+                                    OpenagentCustomProviders.save(
+                                        context,
+                                        CustomProviderSpec(
+                                            id = "claude_free_api",
+                                            displayName = if (isOpenRouter) "Claude via OpenRouter" else "Claude API Key",
+                                            type = providerType,
+                                            baseUrl = selectedBaseUrl.trim().ifBlank { providerType.defaultBaseUrl },
+                                            modelId = selectedModel.trim().ifBlank { "claude-sonnet-4-20250514" },
+                                            targetClis = setOf("claude")
+                                        ),
+                                        trimmed
+                                    )
+                                    account.refreshStatus()
+                                    AppToastHelper.showToast("API key saved for Claude Code", ChatToastType.SUCCESS)
+                                    onDismiss()
+                                }
+                            },
+                            enabled = apiKeyInput.isNotBlank(),
+                            colors = ButtonDefaults.buttonColors(containerColor = ClaudeAccent)
+                        ) { Text("Save API Key", fontSize = 12.sp) }
                     }
                     if (busy) Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(16.dp).clearAndSetSemantics { }, strokeWidth = 2.dp)

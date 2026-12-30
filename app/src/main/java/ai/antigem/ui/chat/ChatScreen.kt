@@ -2527,7 +2527,45 @@ fun ChatScreen(
         }
     }
 
+    val btwState by ai.antigem.features.btw.BtwSideQuestionManager.state.collectAsState()
     val chatFooter: @Composable ColumnScope.() -> Unit = {
+        if (btwState.visible) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
+            ) {
+                Column(Modifier.padding(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "/btw · ${btwState.question}",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = { ai.antigem.features.btw.BtwSideQuestionManager.toggleCollapse() }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) {
+                            Text(if (btwState.collapsed) "Show" else "Hide", fontSize = 11.sp)
+                        }
+                        TextButton(onClick = { ai.antigem.features.btw.BtwSideQuestionManager.dismiss() }, contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)) {
+                            Text("Close", fontSize = 11.sp)
+                        }
+                    }
+                    if (!btwState.collapsed) {
+                        Spacer(Modifier.height(4.dp))
+                        if (btwState.loading && btwState.answer.isBlank()) {
+                            Text("Thinking in side-card…", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else if (btwState.error != null) {
+                            Text(btwState.error.orEmpty(), fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
+                        } else {
+                            Text(btwState.answer, fontSize = 12.5.sp, lineHeight = 17.sp)
+                        }
+                    }
+                }
+            }
+        }
         if (isReadOnlyChat) {
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()), content = chatAccessories)
             EmbeddedTabs(AppViewMode.CHAT, Modifier.padding(
@@ -2598,6 +2636,15 @@ fun ChatScreen(
             isStreaming = isActivelyRunning,
             isBackgroundActive = isBackgroundActive,
             onSendMessage = { text ->
+                val btwQ = ai.antigem.features.btw.BtwSideQuestionManager.parseQuestion(text)
+                if (btwQ != null) {
+                    val summary = messages.takeLast(6).joinToString("\n") { "${it.role}: ${it.content.take(180)}" }
+                    ai.antigem.features.btw.BtwSideQuestionManager.ask(context, scope, btwQ, summary)
+                    viewModel.clearDraft(activeDraftKey)
+                    inputState.clearText()
+                    inputExpanded = false
+                    return@ChatInputBar
+                }
                 // dsh's "/model", "/settings"…: the app's screens
                 if (attachments.isEmpty() && ai.antigem.ui.dsh.runDshAppCommand(text, openChatModelSelector, navigation::dsh)) {
                     viewModel.clearDraft(activeDraftKey)

@@ -54,9 +54,10 @@ fun ClaudeStatusPrompt(
         ClaudeStatus.SIGNED_OUT -> AgentSetupPrompt(
             AgentKind.CLAUDE,
             L.claude.statusViews.signInToClaudeCode,
-            L.claude.statusViews.useYourClaudeProOrMax,
+            "Sign in with a free Claude account, Pro/Max subscription, or add an API key.",
             modifier, dot,
-            actionLabel = L.common.signIn, onAction = onSignIn
+            actionLabel = L.common.signIn, onAction = onSignIn,
+            secondaryLabel = "Add API Key", onSecondary = onSignIn
         )
         ClaudeStatus.SIGNING_IN -> AgentSetupPrompt(
             AgentKind.CLAUDE,

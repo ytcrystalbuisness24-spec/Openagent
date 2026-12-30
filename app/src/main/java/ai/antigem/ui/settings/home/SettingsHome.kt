@@ -27,8 +27,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Api
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +67,7 @@ internal fun SettingsHome(access: SettingsAvailability, open: (SettingsSection) 
     )
     val ai = listOf(
         row(AGENTS, icons.Agents, blue),
+        row(V4_STUDIO, Icons.Outlined.AutoAwesome, violet),
         row(CUSTOM_PROVIDERS, Icons.Outlined.Api, orange),
         row(JARVIS, icons.Voice, violet),
         row(TEAMS, icons.Teams, green)
@@ -74,6 +77,7 @@ internal fun SettingsHome(access: SettingsAvailability, open: (SettingsSection) 
         row(CONNECT_PC, Icons.Outlined.Computer, blue),
         row(CONNECTIONS, icons.Connections, blue),
         row(DEVICE_TOOLS, icons.Device, green),
+        row(PLUGIN_HUB, Icons.Outlined.Extension, orange),
         row(EXTENSIONS, icons.Extensions, orange)
     )
     val app = buildList {

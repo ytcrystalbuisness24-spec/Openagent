@@ -1,6 +1,6 @@
-# AntiGem UI design guide
+# Openagent UI design guide
 
-**Keep the work visible.** AntiGem is a coding tool for a small screen. A user should be able to read a diff, check which agent and workspace are active, change a model, and stop a running task without losing their place.
+**Keep the work visible.** Openagent is a coding tool for a small screen. A user should be able to read a diff, check which agent and workspace are active, change a model, and stop a running task without losing their place.
 
 This guide describes the proposed direction for chat and future Android screens. The illustration is a browser prototype with sample sessions, models and quotas. Measurements are design targets. The Android app remains the source of truth for capabilities, permissions and provider behavior.
 
@@ -33,7 +33,7 @@ When two goals compete, prioritize correct actions and readable content, then ef
 
 ### Where a new control belongs
 
-| User need | Placement | AntiGem example |
+| User need | Placement | Openagent example |
 | --- | --- | --- |
 | Act immediately or prevent a mistake | Persistent control near the affected content | Stop, reject a command, inspect a permission change |
 | Check or change a frequent value | Short value with a direct tap target | Model and quota, thinking level, workspace |
