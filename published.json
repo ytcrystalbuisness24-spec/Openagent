@@ -15,10 +15,6 @@
     "Openagent-v1.0.0.apk": {
       "size": 130266471,
       "sha256": "1cee4e4213ff6ea0feea055b819d99dfedfdf587f2cc36a5142537cdb3d9700a"
-    },
-    "Openagent-v1.0.0-x86_64.apk": {
-      "size": 139500187,
-      "sha256": "6272f944daf31d0b38600f6d37d674c116c5113c031a428553bd7defbf3010a3"
     }
   }
 }

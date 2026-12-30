@@ -382,12 +382,7 @@ jobs:
         run: |
           mkdir -p final-release
           cp release-artifacts/openagent-direct-builds/app-direct-release.apk final-release/Openagent-v1.0.0.apk
-          cp release-artifacts/openagent-direct-x86_64-builds/app-direct-x86_64-release.apk final-release/Openagent-v1.0.0-x86_64.apk
-          cp release-artifacts/openagent-direct-builds/sha_fingerprints.txt final-release/sha_fingerprints.txt
-          cp release-artifacts/openagent-direct-builds/manifest-audit.txt final-release/manifest-audit.txt
-          sha256sum final-release/Openagent-v1.0.0.apk final-release/Openagent-v1.0.0-x86_64.apk > final-release/checksums-sha256.txt
           ls -lh final-release/
-          cat final-release/checksums-sha256.txt
 
       - name: Publish GitHub Release v1.0.0
         env:
@@ -395,16 +390,10 @@ jobs:
         run: |
           if gh release view v1.0.0 -R "${{ github.repository }}" >/dev/null 2>&1; then
             gh release upload v1.0.0 -R "${{ github.repository }}" --clobber \
-              final-release/Openagent-v1.0.0.apk \
-              final-release/Openagent-v1.0.0-x86_64.apk \
-              final-release/sha_fingerprints.txt \
-              final-release/checksums-sha256.txt
+              final-release/Openagent-v1.0.0.apk
           else
             gh release create v1.0.0 -R "${{ github.repository }}" \
               --title "Openagent v1.0.0 (Ad-Free · Built-In Termux Linux)" \
-              --notes "Openagent v1.0.0 by Hypron Technologies — Ad-Free standalone release with built-in offline Termux Linux & core tools (0 MB extra download), original 5 CLI workspaces (Antigravity, Codex, Claude Code, OpenCode, DeepSeek Harness) with original icons, Guest Workspace mode, Jarvis Live, Local Browser, and 16 KB page-size alignment (arm64 + x86_64)." \
-              final-release/Openagent-v1.0.0.apk \
-              final-release/Openagent-v1.0.0-x86_64.apk \
-              final-release/sha_fingerprints.txt \
-              final-release/checksums-sha256.txt
+              --notes "Openagent v1.0.0 by Hypron Technologies — Ad-Free standalone release with built-in offline Termux Linux & core tools (0 MB extra download), original 5 CLI workspaces (Antigravity, Codex, Claude Code, OpenCode, DeepSeek Harness) with original icons, Guest Workspace mode, Jarvis Live, Local Browser, and 16 KB page-size alignment." \
+              final-release/Openagent-v1.0.0.apk
           fi
