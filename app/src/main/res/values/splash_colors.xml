@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Startup splash and window background: crisp pure white matching the Openagent icon -->
+    <color name="splash_bg">#FFFFFFFF</color>
+    <bool name="splash_light_bars">true</bool>
+</resources>
