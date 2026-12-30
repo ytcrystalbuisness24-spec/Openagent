@@ -116,7 +116,7 @@ private fun SwarmTab() {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = {
-                    val path = activeProject.path.ifBlank { LocalEnvironmentManager.getProjectsDir(context).absolutePath }
+                    val path = activeProject?.path?.ifBlank { null } ?: LocalEnvironmentManager.getProjectsDir(context).absolutePath
                     SwarmOrchestrator.launchSwarm(context, scope, path, prompt)
                 },
                 enabled = !board.active && prompt.isNotBlank(),
@@ -155,7 +155,7 @@ private fun ApkBuilderTab() {
     val scope = rememberCoroutineScope()
     val state by ApkBuildPipeline.state.collectAsState()
     val activeProject by IdeDaemonManager.activeProject.collectAsState()
-    var projectPath by remember { mutableStateOf(activeProject.path.ifBlank { LocalEnvironmentManager.getProjectsDir(context).absolutePath }) }
+    var projectPath by remember { mutableStateOf(activeProject?.path?.ifBlank { null } ?: LocalEnvironmentManager.getProjectsDir(context).absolutePath) }
     var useGh by remember { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
