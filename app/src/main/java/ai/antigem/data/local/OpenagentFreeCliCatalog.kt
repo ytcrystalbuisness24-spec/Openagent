@@ -23,7 +23,7 @@ data class PrimaryCliSpec(
 object OpenagentFreeCliCatalog {
 
     const val COMPANY_NAME = "Hypron Technologies"
-    const val DISPLAY_VERSION = "v1.1.0"
+    const val DISPLAY_VERSION = "v1.2.0"
     const val WEBSITE_URL = "https://website-eight-lilac-65.vercel.app/"
     const val COMMANDS_URL = "https://website-eight-lilac-65.vercel.app/commands"
     const val PRIVACY_URL = "https://website-eight-lilac-65.vercel.app/privacy"

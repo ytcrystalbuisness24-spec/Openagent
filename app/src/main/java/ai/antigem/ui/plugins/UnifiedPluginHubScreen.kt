@@ -74,18 +74,26 @@ import kotlinx.coroutines.withContext
 private const val PAGE_BATCH_SIZE = 50
 
 @Composable
-fun UnifiedPluginHubScreen(modifier: Modifier = Modifier) {
+fun UnifiedPluginHubScreen(
+    modifier: Modifier = Modifier,
+    initialAgent: MarketplaceAgent? = null
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var rawCatalog by remember { mutableStateOf(UnifiedPluginCatalog.readCachedSnapshot(context)) }
-    var filteredCatalog by remember { mutableStateOf(rawCatalog) }
-    var visibleLimit by remember { mutableIntStateOf(PAGE_BATCH_SIZE) }
+    var items by remember { mutableStateOf<List<UnifiedPluginEntry>>(emptyList()) }
+    var totalMatched by remember { mutableIntStateOf(0) }
+    var totalCatalog by remember { mutableIntStateOf(0) }
+    var currentOffset by remember { mutableIntStateOf(0) }
+    var loadingPage by remember { mutableStateOf(false) }
 
     var searchInput by remember { mutableStateOf("") }
-    var selectedAgent by remember { mutableStateOf<MarketplaceAgent?>(null) }
+    var selectedAgent by remember(initialAgent) { mutableStateOf(initialAgent) }
+    var selectedKind by remember { mutableStateOf<UnifiedPluginKind?>(null) }
+    var officialOnly by remember { mutableStateOf(false) }
+    var mostInstalledOnly by remember { mutableStateOf(false) }
+    var x86Only by remember { mutableStateOf(false) }
     var installedOnly by remember { mutableStateOf(false) }
-    var mcpOnly by remember { mutableStateOf(false) }
     var syncing by remember { mutableStateOf(false) }
 
     val installStates by PluginInstallerService.states.collectAsState()
@@ -95,219 +103,298 @@ fun UnifiedPluginHubScreen(modifier: Modifier = Modifier) {
     var logDialogTitle by remember { mutableStateOf<String?>(null) }
     var logDialogText by remember { mutableStateOf("") }
 
+    suspend fun loadPage(reset: Boolean) {
+        if (loadingPage) return
+        loadingPage = true
+        val offset = if (reset) 0 else items.size
+        val page = UnifiedPluginCatalog.queryPage(
+            context = context,
+            search = searchInput,
+            agent = selectedAgent,
+            kind = selectedKind,
+            officialOnly = officialOnly,
+            mostInstalledOnly = mostInstalledOnly,
+            x86Only = x86Only,
+            installedIds = installedIds,
+            installedOnly = installedOnly,
+            limit = PAGE_BATCH_SIZE,
+            offset = offset
+        )
+        totalMatched = page.totalMatched
+        totalCatalog = page.totalCatalog
+        items = if (reset) page.items else (items + page.items).distinctBy { it.id }
+        currentOffset = items.size
+        loadingPage = false
+    }
+
     LaunchedEffect(Unit) {
         MarketplaceInitializer.initializeAllSilently(context)
-        val loaded = UnifiedPluginCatalog.loadCatalog(context, forceRefresh = false)
-        rawCatalog = loaded
-        PluginInstallerService.scanInstalled(context, loaded)
+        UnifiedPluginCatalog.seedOfflineIfEmpty(context)
+        loadPage(reset = true)
+        PluginInstallerService.scanInstalled(context, items)
+        syncing = true
+        UnifiedPluginCatalog.syncIfNeeded(context, forceRefresh = false)
+        syncing = false
+        loadPage(reset = true)
+        PluginInstallerService.scanInstalled(context, items)
     }
 
-    // 300ms debounced background search/filter over 25k+ entries
-    LaunchedEffect(rawCatalog, searchInput, selectedAgent, installedOnly, mcpOnly, installedIds) {
-        if (searchInput.isNotEmpty()) delay(300)
-        val query = searchInput.trim().lowercase()
-        val next = withContext(Dispatchers.Default) {
-            rawCatalog.asSequence().filter { item ->
-                if (selectedAgent != null && selectedAgent !in item.agents) return@filter false
-                if (installedOnly && item.id !in installedIds) return@filter false
-                if (mcpOnly && item.kind != UnifiedPluginKind.MCP) return@filter false
-                if (query.isEmpty()) return@filter true
-                item.name.lowercase().contains(query) ||
-                    item.description.lowercase().contains(query) ||
-                    item.author.lowercase().contains(query) ||
-                    item.marketplace.lowercase().contains(query) ||
-                    item.tags.any { it.lowercase().contains(query) }
-            }.toList()
-        }
-        filteredCatalog = next
-        visibleLimit = PAGE_BATCH_SIZE
+    LaunchedEffect(
+        searchInput,
+        selectedAgent,
+        selectedKind,
+        officialOnly,
+        mostInstalledOnly,
+        x86Only,
+        installedOnly
+    ) {
+        if (searchInput.isNotBlank()) delay(120)
+        loadPage(reset = true)
     }
 
-    val visibleItems = remember(filteredCatalog, visibleLimit) {
-        filteredCatalog.take(visibleLimit)
-    }
-
-    Column(modifier = modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp)) {
-        // Header + Refresh
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+    Column(modifier = modifier.fillMaxSize()) {
+        Surface(
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 2.dp
         ) {
-            Icon(Icons.Default.Extension, null, tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(8.dp))
-            Column(Modifier.weight(1f)) {
-                Text("Unified Plugin Hub", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    "Showing ${filteredCatalog.size} indexed (${installedIds.size} installed)",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            OutlinedButton(
-                onClick = {
-                    if (!syncing) {
-                        syncing = true
-                        scope.launch {
-                            MarketplaceInitializer.initializeAllSilently(context, force = true)
-                            val updated = UnifiedPluginCatalog.loadCatalog(context, forceRefresh = true)
-                            rawCatalog = updated
-                            PluginInstallerService.scanInstalled(context, updated)
-                            syncing = false
-                            AppToastHelper.showToast("Synced ${updated.size} marketplace entries", ChatToastType.SUCCESS)
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.Extension,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Column {
+                            Text(
+                                text = if (selectedAgent != null) "${selectedAgent!!.label} Plugins & Skills" else "Multi-Agent Plugin Hub",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp
+                            )
+                            val countBadge = if (totalCatalog >= 25_000) "25,000+ Plugins & Skills"
+                            else "$totalMatched matched · $totalCatalog indexed (FTS4)"
+                            Text(
+                                text = countBadge + if (syncing) " · Syncing feeds…" else "",
+                                fontSize = 11.5.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
-                },
-                enabled = !syncing
-            ) {
-                if (syncing) {
-                    CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                } else {
-                    Icon(Icons.Default.Refresh, null, Modifier.size(16.dp))
-                }
-                Spacer(Modifier.width(6.dp))
-                Text(if (syncing) "Syncing…" else "Sync")
-            }
-        }
-
-        Spacer(Modifier.height(10.dp))
-
-        // Instant Search Bar
-        OutlinedTextField(
-            value = searchInput,
-            onValueChange = { searchInput = it },
-            placeholder = { Text("Search plugins, skills, MCP servers…") },
-            leadingIcon = { Icon(Icons.Default.Search, null) },
-            trailingIcon = {
-                if (searchInput.isNotEmpty()) {
-                    IconButton(onClick = { searchInput = "" }) {
-                        Icon(Icons.Default.Close, contentDescription = "Clear search")
-                    }
-                }
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(Modifier.height(8.dp))
-
-        // Agent Filter Chips + Quick Toggles
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            FilterChip(
-                selected = selectedAgent == null,
-                onClick = { selectedAgent = null },
-                label = { Text("All Agents") }
-            )
-            MarketplaceAgent.entries.forEach { agent ->
-                FilterChip(
-                    selected = selectedAgent == agent,
-                    onClick = { selectedAgent = if (selectedAgent == agent) null else agent },
-                    label = { Text(agent.label) }
-                )
-            }
-            FilterChip(
-                selected = installedOnly,
-                onClick = { installedOnly = !installedOnly },
-                label = { Text("Installed Only") }
-            )
-            FilterChip(
-                selected = mcpOnly,
-                onClick = { mcpOnly = !mcpOnly },
-                label = { Text("MCP Servers") }
-            )
-        }
-
-        Spacer(Modifier.height(8.dp))
-
-        if (visibleItems.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    if (syncing) "Loading marketplace catalog…" else "No matching plugins found.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                contentPadding = PaddingValues(bottom = 24.dp)
-            ) {
-                itemsIndexed(visibleItems, key = { _, item -> item.id }) { idx, entry ->
-                    if (idx >= visibleItems.lastIndex - 5 && visibleItems.size < filteredCatalog.size) {
-                        LaunchedEffect(visibleLimit) {
-                            visibleLimit += PAGE_BATCH_SIZE
-                        }
-                    }
-                    val state = installStates[entry.id] ?: if (entry.id in installedIds) PluginInstallState.Installed else PluginInstallState.Idle
-                    PluginHubCard(
-                        entry = entry,
-                        state = state,
-                        onInstall = {
+                    OutlinedButton(
+                        enabled = !syncing,
+                        onClick = {
                             scope.launch {
-                                PluginInstallerService.install(context, entry)
-                                    .onSuccess {
-                                        AppToastHelper.showToast("Installed ${entry.name}", ChatToastType.SUCCESS)
-                                    }
-                                    .onFailure { err ->
-                                        logDialogTitle = "${entry.name} Install Log"
-                                        logDialogText = err.message ?: "Failed"
-                                        AppToastHelper.showToast("Install issue: tap View Logs", ChatToastType.ERROR)
-                                    }
+                                syncing = true
+                                val count = UnifiedPluginCatalog.syncIfNeeded(context, forceRefresh = true)
+                                syncing = false
+                                loadPage(reset = true)
+                                PluginInstallerService.scanInstalled(context, items)
+                                AppToastHelper.showToast("Synced $count plugins, skills & MCPs", ChatToastType.SUCCESS)
                             }
                         },
-                        onManageInstalled = { inspectTarget = entry },
-                        onViewErrorLogs = {
-                            val failed = state as? PluginInstallState.Failed
-                            logDialogTitle = "${entry.name} Error Logs"
-                            logDialogText = listOfNotNull(failed?.error, failed?.logs).joinToString("\n\n")
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        if (syncing) {
+                            CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(Icons.Filled.Refresh, contentDescription = "Sync Now", modifier = Modifier.size(16.dp))
                         }
+                        Spacer(Modifier.width(4.dp))
+                        Text("Sync Now", fontSize = 12.sp)
+                    }
+                }
+
+                OutlinedTextField(
+                    value = searchInput,
+                    onValueChange = { searchInput = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    trailingIcon = {
+                        if (searchInput.isNotEmpty()) {
+                            IconButton(onClick = { searchInput = "" }) {
+                                Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                            }
+                        }
+                    },
+                    placeholder = { Text("Search Codex, Claude, Antigravity, OpenCode, SKILL.md, MCP…") }
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = selectedAgent == null && selectedKind == null && !officialOnly && !mostInstalledOnly && !x86Only && !installedOnly,
+                        onClick = {
+                            selectedAgent = null
+                            selectedKind = null
+                            officialOnly = false
+                            mostInstalledOnly = false
+                            x86Only = false
+                            installedOnly = false
+                        },
+                        label = { Text("All (${totalCatalog})") }
+                    )
+                    MarketplaceAgent.entries.forEach { agent ->
+                        FilterChip(
+                            selected = selectedAgent == agent,
+                            onClick = { selectedAgent = if (selectedAgent == agent) null else agent },
+                            label = { Text(agent.label) }
+                        )
+                    }
+                    FilterChip(
+                        selected = officialOnly,
+                        onClick = { officialOnly = !officialOnly },
+                        label = { Text("Official") }
+                    )
+                    FilterChip(
+                        selected = mostInstalledOnly,
+                        onClick = { mostInstalledOnly = !mostInstalledOnly },
+                        label = { Text("Most Installed") }
+                    )
+                    FilterChip(
+                        selected = selectedKind == UnifiedPluginKind.MCP,
+                        onClick = {
+                            selectedKind = if (selectedKind == UnifiedPluginKind.MCP) null else UnifiedPluginKind.MCP
+                        },
+                        label = { Text("MCP Servers") }
+                    )
+                    FilterChip(
+                        selected = selectedKind == UnifiedPluginKind.WORKFLOW,
+                        onClick = {
+                            selectedKind = if (selectedKind == UnifiedPluginKind.WORKFLOW) null else UnifiedPluginKind.WORKFLOW
+                        },
+                        label = { Text("Workflows") }
+                    )
+                    FilterChip(
+                        selected = x86Only,
+                        onClick = { x86Only = !x86Only },
+                        label = { Text("x86_64") }
+                    )
+                    FilterChip(
+                        selected = installedOnly,
+                        onClick = { installedOnly = !installedOnly },
+                        label = { Text("Installed (${installedIds.size})") }
                     )
                 }
             }
         }
+
+        if (items.isEmpty() && !loadingPage) {
+            Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("No matching plugins or skills found.", fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Try clearing filters or tapping Sync Now to fetch live feeds.",
+                        fontSize = 12.5.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                itemsIndexed(items, key = { _, item -> item.id }) { index, entry ->
+                    if (index >= items.size - 8 && items.size < totalMatched && !loadingPage) {
+                        LaunchedEffect(items.size, totalMatched) {
+                            loadPage(reset = false)
+                        }
+                    }
+
+                    val rawState = installStates[entry.id]
+                    val isInstalled = entry.id in installedIds || rawState is PluginInstallState.Installed
+
+                    UnifiedPluginCard(
+                        entry = entry,
+                        state = if (isInstalled && rawState !is PluginInstallState.Installing) {
+                            PluginInstallState.Installed
+                        } else {
+                            rawState ?: PluginInstallState.Idle
+                        },
+                        onInstall = {
+                            scope.launch {
+                                val res = PluginInstallerService.install(context, entry)
+                                res.onSuccess {
+                                    AppToastHelper.showToast("Installed ${entry.name}", ChatToastType.SUCCESS)
+                                }.onFailure { err ->
+                                    val failState = PluginInstallerService.states.value[entry.id] as? PluginInstallState.Failed
+                                    logDialogTitle = "${entry.name} Install Log"
+                                    logDialogText = failState?.logs ?: err.message.orEmpty()
+                                    AppToastHelper.showToast("Install failed: ${err.message}", ChatToastType.ERROR)
+                                }
+                            }
+                        },
+                        onInstalledClick = { inspectTarget = entry },
+                        onShowLogs = { logs ->
+                            logDialogTitle = "${entry.name} Logs"
+                            logDialogText = logs
+                        }
+                    )
+                }
+                if (items.size < totalMatched) {
+                    item("load_more_footer") {
+                        Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
+                            OutlinedButton(onClick = { scope.launch { loadPage(reset = false) } }) {
+                                Text("Load more (${items.size} / $totalMatched)")
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
-    inspectTarget?.let { entry ->
+    inspectTarget?.let { target ->
         AlertDialog(
             onDismissRequest = { inspectTarget = null },
-            title = { Text(entry.name, fontWeight = FontWeight.Bold) },
+            title = { Text(target.name, fontWeight = FontWeight.Bold) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Source: ${entry.marketplace}", fontSize = 12.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text(
-                            PluginInstallerService.inspectConfigSnippet(context, entry),
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 11.5.sp,
-                            modifier = Modifier.padding(10.dp)
-                        )
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (target.installCommand.isNotBlank()) {
+                        Text("Command: ${target.installCommand}", fontFamily = FontFamily.Monospace, fontSize = 11.5.sp)
                     }
+                    Text(
+                        text = PluginInstallerService.inspectConfigSnippet(context, target),
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.5.sp
+                    )
                 }
             },
             confirmButton = {
-                TextButton(onClick = { inspectTarget = null }) { Text("Close") }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    val target = entry
-                    inspectTarget = null
-                    scope.launch {
-                        PluginInstallerService.uninstall(context, target)
-                        AppToastHelper.showToast("Removed ${target.name}", ChatToastType.INFO)
+                TextButton(
+                    onClick = {
+                        val toRemove = target
+                        inspectTarget = null
+                        scope.launch {
+                            PluginInstallerService.uninstall(context, toRemove)
+                            loadPage(reset = true)
+                            AppToastHelper.showToast("Removed ${toRemove.name}", ChatToastType.INFO)
+                        }
                     }
-                }) {
-                    Icon(Icons.Outlined.DeleteOutline, null, Modifier.size(16.dp))
+                ) {
+                    Icon(Icons.Outlined.DeleteOutline, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     Text("Uninstall")
                 }
+            },
+            dismissButton = {
+                TextButton(onClick = { inspectTarget = null }) { Text("Close") }
             }
         )
     }
@@ -315,128 +402,178 @@ fun UnifiedPluginHubScreen(modifier: Modifier = Modifier) {
     logDialogTitle?.let { title ->
         AlertDialog(
             onDismissRequest = { logDialogTitle = null },
-            title = { Text(title) },
+            title = { Text(title, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
-                    logDialogText.ifBlank { "No logs recorded." },
+                    text = logDialogText.ifBlank { "No output" },
                     fontFamily = FontFamily.Monospace,
                     fontSize = 11.5.sp,
                     modifier = Modifier.verticalScroll(rememberScrollState())
                 )
             },
             confirmButton = {
-                TextButton(onClick = { logDialogTitle = null }) { Text("OK") }
+                TextButton(onClick = { logDialogTitle = null }) { Text("Close") }
             }
         )
     }
 }
 
 @Composable
-private fun PluginHubCard(
+private fun UnifiedPluginCard(
     entry: UnifiedPluginEntry,
     state: PluginInstallState,
     onInstall: () -> Unit,
-    onManageInstalled: () -> Unit,
-    onViewErrorLogs: () -> Unit
+    onInstalledClick: () -> Unit,
+    onShowLogs: (String) -> Unit
 ) {
-    val colors = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = colors.surfaceVariant.copy(alpha = 0.35f),
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.45f)),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        tonalElevation = 1.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Column(Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        entry.name,
+                        text = entry.name,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 15.sp,
+                        fontSize = 14.5.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = colors.primary.copy(alpha = 0.14f)
-                    ) {
-                        Text(
-                            "${entry.author.ifBlank { entry.kind.label }} · ${entry.version}",
-                            fontSize = 10.5.sp,
-                            color = colors.primary,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
-                    }
-                }
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    entry.description,
-                    fontSize = 12.5.sp,
-                    lineHeight = 17.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    color = colors.onSurfaceVariant
-                )
-                Spacer(Modifier.height(6.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    entry.agents.forEach { agent ->
+                    if (entry.isOfficial) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = colors.secondaryContainer.copy(alpha = 0.65f)
+                            color = MaterialTheme.colorScheme.primaryContainer
                         ) {
                             Text(
-                                "[${agent.label}]",
-                                fontSize = 10.5.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = colors.onSecondaryContainer,
+                                text = "Official",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
                     }
-                    if (entry.stars > 0) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Star, null, tint = colors.tertiary, modifier = Modifier.size(12.dp))
-                            Spacer(Modifier.width(2.dp))
-                            Text("${entry.stars}", fontSize = 11.sp, color = colors.onSurfaceVariant)
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer
+                    ) {
+                        Text(
+                            text = entry.kind.label,
+                            fontSize = 10.sp,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        )
+                    }
+                }
+
+                Text(
+                    text = entry.description,
+                    fontSize = 12.5.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    entry.agents.forEach { agent ->
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant
+                        ) {
+                            Text(
+                                text = agent.label,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
                         }
+                    }
+                    if (entry.archSupport.contains("x86_64")) {
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant
+                        ) {
+                            Text(
+                                text = "x86_64",
+                                fontSize = 10.sp,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                    val pop = entry.formattedPopularity()
+                    if (pop.isNotBlank()) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                Icons.Filled.Star,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Spacer(Modifier.width(2.dp))
+                            Text(pop, fontSize = 10.5.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    if (entry.marketplace.isNotBlank()) {
+                        Text(
+                            text = entry.marketplace,
+                            fontSize = 10.5.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
-            Spacer(Modifier.width(10.dp))
-            when (state) {
-                is PluginInstallState.Installing -> {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.4.dp)
-                        Spacer(Modifier.height(4.dp))
-                        Text("Installing…", fontSize = 10.5.sp, color = colors.primary)
+
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                when (state) {
+                    is PluginInstallState.Installing -> {
+                        OutlinedButton(onClick = {}, enabled = false, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                            CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                            Spacer(Modifier.width(6.dp))
+                            Text("Installing…", fontSize = 11.5.sp)
+                        }
                     }
-                }
-                is PluginInstallState.Installed -> {
-                    OutlinedButton(onClick = onManageInstalled, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)) {
-                        Icon(Icons.Default.Check, null, Modifier.size(15.dp))
-                        Spacer(Modifier.width(4.dp))
-                        Text("Installed", fontSize = 12.sp)
+                    is PluginInstallState.Installed -> {
+                        OutlinedButton(onClick = onInstalledClick, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                            Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Installed ✓", fontSize = 11.5.sp)
+                        }
                     }
-                }
-                is PluginInstallState.Failed -> {
-                    Column(horizontalAlignment = Alignment.End) {
-                        Button(onClick = onInstall, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                    is PluginInstallState.Failed -> {
+                        Button(onClick = onInstall, contentPadding = PaddingValues(horizontal = 12.dp)) {
                             Text("Retry", fontSize = 12.sp)
                         }
-                        TextButton(onClick = onViewErrorLogs, contentPadding = PaddingValues(0.dp)) {
-                            Icon(Icons.Outlined.Settings, null, Modifier.size(13.dp))
-                            Spacer(Modifier.width(3.dp))
-                            Text("Logs", fontSize = 11.sp)
+                        TextButton(
+                            onClick = { onShowLogs(state.logs) },
+                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                        ) {
+                            Text("View Logs", fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
                         }
                     }
-                }
-                PluginInstallState.Idle -> {
-                    Button(onClick = onInstall, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)) {
-                        Text("Install", fontSize = 12.5.sp)
+                    PluginInstallState.Idle -> {
+                        Button(onClick = onInstall, contentPadding = PaddingValues(horizontal = 14.dp)) {
+                            Text("Install", fontSize = 12.sp)
+                        }
+                        TextButton(
+                            onClick = onInstalledClick,
+                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                        ) {
+                            Icon(Icons.Outlined.Settings, contentDescription = null, modifier = Modifier.size(12.dp))
+                            Spacer(Modifier.width(3.dp))
+                            Text("Details", fontSize = 10.5.sp)
+                        }
                     }
                 }
             }

@@ -106,7 +106,6 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     PLUGIN_AUTHORS({ L.settings.extensions.authors }, { L.settings.pluginRepositoriesTab.allPluginDocsAndExamplesAs }),
     WEBVIEW_EXTENSIONS({ L.settings.extensions.appPlugins }, { L.settings.dialog.installAndManagePluginsMcpTools }),
     PLUGIN_HUB({ L.pluginHub.title }, { L.pluginHub.subtitle }),
-    V4_STUDIO({ L.v4Studio.title }, { L.v4Studio.subtitle }),
     SLASH_COMMANDS({ L.settings.dialog.slashCommands }, { L.settings.dialog.yourOwnCommandsAndWhatThey }),
     MCP({ L.settings.dialog.mcpServers }, { L.settings.dialog.modelContextProtocolToolsIntegrations }),
     AGY_MCP_CATALOG({ L.settings.cascadeMcpCatalog.cascadeMcpCatalog }, { L.settings.dialog.browseMcpCatalogMarketplace1Click }),
@@ -285,7 +284,6 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
         ADB_CONNECT, ANDROID_AUTOMATION, NETWORK_INTERCEPTOR, REA, ANDROID_DEV -> DEVICE_TOOLS
         WEBVIEW_EXTENSIONS, SLASH_COMMANDS, AGENT_TOOLS -> EXTENSIONS
         PLUGIN_HUB -> EXTENSIONS
-        V4_STUDIO -> AGENTS
         PLUGIN_REPOSITORIES -> WEBVIEW_EXTENSIONS
         PLUGIN_AUTHORS -> PLUGIN_REPOSITORIES
         FILE_PICKER, PROJECT_CHECKPOINTS, BACKUPS, DATA_PROTECTION -> DATA_RECOVERY

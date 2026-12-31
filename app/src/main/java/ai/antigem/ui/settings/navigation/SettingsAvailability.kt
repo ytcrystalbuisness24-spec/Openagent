@@ -20,7 +20,7 @@ internal data class SettingsAvailability(
         SettingsSection.CLAUDE, SettingsSection.CLAUDE_PAGE -> AgentKind.CLAUDE in agents
         SettingsSection.OPENCODE, SettingsSection.OPENCODE_PAGE -> AgentKind.OPENCODE in agents
         SettingsSection.CODEX, SettingsSection.CODEX_PAGE -> AgentKind.CODEX in agents
-        SettingsSection.DSH, SettingsSection.DSH_PAGE -> BuildConfig.TARGET_ABI != "x86_64" && AgentKind.DSH in agents
+        SettingsSection.DSH, SettingsSection.DSH_PAGE -> AgentKind.DSH in agents
         SettingsSection.LOCAL, SettingsSection.LOCAL_RUNTIME, SettingsSection.LOCAL_MODELS, SettingsSection.LOCAL_DEFAULTS -> AgentKind.LOCAL in agents
         SettingsSection.ANTIGRAVITY, SettingsSection.AGY_CLI, SettingsSection.AGY_CLOUD,
         SettingsSection.AGY_ACCOUNT, SettingsSection.AGY_ACCOUNTS, SettingsSection.AGY_PROVIDER, SettingsSection.AGY_PRIVACY,
@@ -30,7 +30,7 @@ internal data class SettingsAvailability(
         SettingsSection.DEVELOPER, SettingsSection.DIAGNOSTICS,
         SettingsSection.DEV_LOGS, SettingsSection.DEV_RUNTIME -> developer
         SettingsSection.DONATE -> Donate.enabled
-        SettingsSection.ANDROID_DEV -> BuildConfig.TARGET_ABI != "x86_64"
+        SettingsSection.ANDROID_DEV -> true
         SettingsSection.UBUNTU_CHROOT, SettingsSection.UBUNTU_SESSION, SettingsSection.UBUNTU_STORAGE, SettingsSection.UBUNTU_NETWORK, SettingsSection.UBUNTU_PACKAGES, SettingsSection.UBUNTU_BACKUP, SettingsSection.UBUNTU_MAINTENANCE -> BuildConfig.HAS_CHROOT && !pcActive
         SettingsSection.SERVER_ADDRESSES, SettingsSection.SERVER_SSH, SettingsSection.SERVER_CONTROL, SettingsSection.SERVER_FORWARDS, SettingsSection.SERVER_SECURITY, SettingsSection.SERVER_PATHS -> !pcActive
         SettingsSection.BACKUPS -> !remote && !pcActive && localInstalled == true

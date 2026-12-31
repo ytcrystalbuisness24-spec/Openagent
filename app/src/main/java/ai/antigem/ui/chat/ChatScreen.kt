@@ -2528,7 +2528,34 @@ fun ChatScreen(
     }
 
     val btwState by ai.antigem.features.btw.BtwSideQuestionManager.state.collectAsState()
+    val localBridgeState by ai.antigem.data.pc.LocalDeviceBridge.state.collectAsState()
     val chatFooter: @Composable ColumnScope.() -> Unit = {
+        if (localBridgeState.remoteSessionActive) {
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 3.dp),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.9f)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Remote Session Active (${localBridgeState.remoteTransport})",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(
+                        onClick = { ai.antigem.data.pc.LocalDeviceBridge.killRemoteSessions() },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                    ) {
+                        Text("Kill Session", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            }
+        }
         if (btwState.visible) {
             Surface(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),

@@ -129,6 +129,7 @@ fun ConnectPcScreen(onTerminal: () -> Unit) {
     val ssh by ai.antigem.data.remote.RemoteServerManager.sshState.collectAsState()
     ai.antigem.ui.settings.search.searchDependency(!enabled, "pc.connectPc.connectToPc", L.pc.connectPc.connectToPc) { true }
     ConnectionColumn {
+        OfflinePcBridgeSection()
         // the feature switch: on only makes it available, it does not connect
         ConnectionCard {
             val onToggleEnabled: (Boolean) -> Unit = { on ->

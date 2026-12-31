@@ -55,8 +55,11 @@ internal fun AgentDestination(
                             provider.pending -> ai.antigem.i18n.L.agyProvider.failed
                             else -> ai.antigem.i18n.L.agyProvider.active
                         })
+                        androidx.compose.material3.TextButton(onClick = { nav.open(SettingsRoute.of(AGY_PROVIDER)) }) {
+                            androidx.compose.material3.Text(ai.antigem.i18n.L.agyProvider.title)
+                        }
                     }
-                } else if (section == AGY_ACCOUNT) AgyAccountCard(status, auth, { vm.logoutFromAgyHub() }, { vm.cancelAgyLogin() })
+                } else if (section == AGY_ACCOUNT) AgyAccountCard(status, auth, { vm.logoutFromAgyHub() }, { vm.cancelAgyLogin() }, onUseGeminiKey = { nav.open(SettingsRoute.of(AGY_PROVIDER)) })
                 else AgyAccountsCard(status, auth)
             }
             AGY_PROVIDER -> AgyProviderPage(vm.agyBackend)

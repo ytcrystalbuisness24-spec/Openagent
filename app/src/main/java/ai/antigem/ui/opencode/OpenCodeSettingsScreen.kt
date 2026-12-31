@@ -120,6 +120,7 @@ enum class OpenCodeSettingsPage(private val titleText: () -> String, private val
     DEFAULTS({ L.common.permissions }, { L.opencode.settings.whatOpencodeAsksBeforeActingAnd }),
     PROVIDERS({ L.settings.agents.provider }, { L.opencode.settings.signInOrAddAnApi }),
     MCP({ L.common.mcpServers }, { L.opencode.settings.toolsOpencodeCanCallPresetsAnd }),
+    PLUGINS({ L.common.plugins }, { L.pluginHub.subtitle }),
     SKILLS({ L.common.skills }, { L.opencode.settings.addSkillsFromGithubUpdateOr })
 ;
     val title: String get() = titleText()
@@ -134,6 +135,10 @@ fun OpenCodeSettingsScreen(
     onOpenRea: () -> Unit = {},
     onOpenReaGroups: () -> Unit = {}
 ) {
+    if (page == OpenCodeSettingsPage.PLUGINS) {
+        ai.antigem.ui.plugins.UnifiedPluginHubScreen(initialAgent = ai.antigem.data.plugins.MarketplaceAgent.OPENCODE)
+        return
+    }
     if (page == OpenCodeSettingsPage.SKILLS) {
         Column(
             Modifier.fillMaxSize().settingsScroll(rememberScrollState()).padding(16.dp),

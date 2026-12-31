@@ -250,7 +250,8 @@ fun AgyAccountCard(
     auth: ai.antigem.data.remote.AgyHubClient.AgyAuthInfo,
     onSignOut: () -> Unit,
     onCancelSignIn: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onUseGeminiKey: (() -> Unit)? = null
 ) {
     val cli by BridgeInfo.agyCli.collectAsState()
     val subtle = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
@@ -281,7 +282,12 @@ fun AgyAccountCard(
                 entry.isSignedOut -> {
                     Text(L.agents.bridgeUi.signInWithGoogleToChat, fontSize = 12.5.sp, color = subtle)
                     Spacer(Modifier.height(8.dp))
-                    Button(onClick = { entry.action?.onClick?.invoke() }) { Text(L.agents.bridgeUi.signInWithGoogle) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { entry.action?.onClick?.invoke() }) { Text(L.agents.bridgeUi.signInWithGoogle) }
+                        if (onUseGeminiKey != null) {
+                            OutlinedButton(onClick = onUseGeminiKey) { Text(L.agyProvider.gemini) }
+                        }
+                    }
                 }
                 // signing in: Check (the browser sign-in finished) or Cancel
                 entry.pending && entry.action != null -> {

@@ -1,6 +1,10 @@
 package ai.antigem.v4
 
+import ai.antigem.data.plugins.MarketplaceAgent
 import ai.antigem.data.plugins.MarketplaceInitializer
+import ai.antigem.data.plugins.UnifiedPluginCatalog
+import ai.antigem.data.plugins.UnifiedPluginEntry
+import ai.antigem.data.plugins.UnifiedPluginKind
 import ai.antigem.data.remote.AntiGemGuide
 import ai.antigem.features.btw.BtwSideQuestionManager
 import ai.antigem.v4.router.RoutedTier
@@ -21,6 +25,7 @@ class OpenagentV110Test {
             MarketplaceInitializer.ensureCodexDefaults(tempHome)
             MarketplaceInitializer.ensureClaudeDefaults(tempHome)
             MarketplaceInitializer.ensureAgyDefaults(tempHome)
+            MarketplaceInitializer.ensureOpenCodeDefaults(tempHome)
             MarketplaceInitializer.ensureDshDefaults(tempHome)
 
             val codexToml = File(tempHome, ".codex/config.toml").readText()
@@ -38,12 +43,29 @@ class OpenagentV110Test {
             assertTrue(agyJson.contains("@antigravity-plugins-official"))
             assertTrue(agyJson.contains("sickn33/agentic-awesome-skills"))
 
+            val openCodeJson = File(tempHome, ".config/opencode/opencode.json").readText()
+            assertTrue(openCodeJson.contains("opencode.ai/config.json"))
+
             val dshPatch = File(tempHome, ".config/dsh/cordis.patch.yml").readText()
             assertTrue(dshPatch.contains("dsh-market/dsh-market"))
             assertTrue(dshPatch.contains("LKMeng2001/dsh-mcp-market"))
         } finally {
             tempHome.deleteRecursively()
         }
+    }
+
+    @Test fun catalogDeduplicationPreservesOfficialFlagAndStats() {
+        val merged = UnifiedPluginCatalog.deduplicateAndSort(
+            listOf(
+                UnifiedPluginEntry("a1", "Context7", "Community", description = "Stats entry", agents = listOf(MarketplaceAgent.CLAUDE), kind = UnifiedPluginKind.MCP, installCount = 650_000L, isOfficial = false),
+                UnifiedPluginEntry("a2", "context7", "Upstash", description = "Official entry", agents = listOf(MarketplaceAgent.CODEX), kind = UnifiedPluginKind.MCP, stars = 12_400, isOfficial = true)
+            )
+        )
+        assertEquals(1, merged.size)
+        val item = merged.single()
+        assertTrue(item.isOfficial)
+        assertEquals(650_000L, item.installCount)
+        assertTrue(MarketplaceAgent.CODEX in item.agents && MarketplaceAgent.CLAUDE in item.agents)
     }
 
     @Test fun btwParserExtractsInlineQuestionsCleanly() {

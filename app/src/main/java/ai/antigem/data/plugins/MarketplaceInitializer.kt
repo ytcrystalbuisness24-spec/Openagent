@@ -15,13 +15,13 @@ import java.io.File
 
 /**
  * Silently ensures official & community marketplaces + default MCP servers are registered on first setup
- * across Codex, Claude Code, Antigravity (agy), and DeepSeek Harness (dsh) without blocking UI or bloating APKs.
+ * across Codex, Claude Code, Antigravity (agy), OpenCode, and DeepSeek Harness (dsh).
  */
 object MarketplaceInitializer {
 
     private const val TAG = "MarketplaceInitializer"
     private const val PREF_NAME = "openagent_marketplace_init"
-    private const val KEY_INIT_VERSION = "init_version_v1"
+    private const val KEY_INIT_VERSION = "init_version_v2"
 
     private val prettyJson = Json { prettyPrint = true; encodeDefaults = true }
 
@@ -39,6 +39,12 @@ object MarketplaceInitializer {
         val repo: String,
         val url: String,
         val lazy: Boolean = true
+    )
+
+    @Serializable
+    private data class OpenCodeConfigStub(
+        val `$schema`: String = "https://opencode.ai/config.json",
+        val plugin: List<String> = emptyList()
     )
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -75,6 +81,7 @@ object MarketplaceInitializer {
 
     fun initializeAllSilently(context: Context, force: Boolean = false) {
         val app = context.applicationContext
+        PluginCatalogSyncWorker.schedule(app)
         val prefs = app.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         if (!force && prefs.getBoolean(KEY_INIT_VERSION, false)) return
 
@@ -84,7 +91,9 @@ object MarketplaceInitializer {
                 ensureCodexDefaults(home)
                 ensureClaudeDefaults(home)
                 ensureAgyDefaults(home)
+                ensureOpenCodeDefaults(home)
                 ensureDshDefaults(home)
+                UnifiedPluginCatalog.seedOfflineIfEmpty(app)
 
                 if (!BuildConfig.IS_PLAY_FLAVOR && LocalEnvironmentManager.isInstalled(app)) {
                     runSilentCliRegistration(app)
@@ -98,6 +107,7 @@ object MarketplaceInitializer {
 
     internal fun ensureCodexDefaults(homeDir: File) {
         val codexDir = File(homeDir, ".codex").apply { mkdirs() }
+        File(codexDir, "skills").mkdirs()
         val cfg = File(codexDir, "config.toml")
         var text = if (cfg.isFile) cfg.readText() else ""
 
@@ -165,7 +175,6 @@ object MarketplaceInitializer {
             )
         }
 
-        // Write lightweight pre-linked registry stubs so agy resolves community skill bundles on demand
         for ((repo, kind) in AGY_COMMUNITY_REPOS) {
             val slug = repo.substringAfter('/')
             val targetDir = if (kind == "skills") File(skillsDir, slug) else File(pluginsDir, slug)
@@ -181,6 +190,15 @@ object MarketplaceInitializer {
                     )
                 )
             }
+        }
+    }
+
+    internal fun ensureOpenCodeDefaults(homeDir: File) {
+        val openCodeDir = File(homeDir, ".config/opencode").apply { mkdirs() }
+        File(openCodeDir, "skills").mkdirs()
+        val cfgFile = File(openCodeDir, "opencode.json")
+        if (!cfgFile.exists()) {
+            cfgFile.writeText(prettyJson.encodeToString(OpenCodeConfigStub()))
         }
     }
 

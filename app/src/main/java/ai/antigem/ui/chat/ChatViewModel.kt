@@ -131,11 +131,17 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             store.currentConversation.map { it?.agent?.name ?: "none" }.distinctUntilChanged()
                 .collect { ai.antigem.crash.CrashBreadcrumbs.chatAgent = it }
         }
-        // Silent background marketplace setup & v4 router/memory initialization
+        // Silent background marketplace setup & offline LocalDeviceBridge remote prompt listener
         ai.antigem.data.plugins.MarketplaceInitializer.initializeAllSilently(application)
-        ai.antigem.v4.router.SmartModelRouter.init(application)
-        viewModelScope.launch(Dispatchers.IO) {
-            runCatching { ai.antigem.v4.memory.AgentMemoryDb.get(application).listAll(50) }
+        viewModelScope.launch {
+            ai.antigem.data.pc.LocalDeviceBridge.state.collect { bridge ->
+                if (bridge.incomingPromptQueue.isNotEmpty()) {
+                    while (true) {
+                        val next = ai.antigem.data.pc.LocalDeviceBridge.popNextRemotePrompt() ?: break
+                        sendMessage(next.second)
+                    }
+                }
+            }
         }
         // Automatically unpack built-in Termux Linux (0 MB download) if present in APK assets and not yet installed,
         // then immediately launch local bridge & install enabled CLIs so none stay stuck Offline / Not installed.

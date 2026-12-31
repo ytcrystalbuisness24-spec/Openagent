@@ -27,7 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Api
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Extension
@@ -67,7 +66,6 @@ internal fun SettingsHome(access: SettingsAvailability, open: (SettingsSection) 
     )
     val ai = listOf(
         row(AGENTS, icons.Agents, blue),
-        row(V4_STUDIO, Icons.Outlined.AutoAwesome, violet),
         row(CUSTOM_PROVIDERS, Icons.Outlined.Api, orange),
         row(JARVIS, icons.Voice, violet),
         row(TEAMS, icons.Teams, green)
