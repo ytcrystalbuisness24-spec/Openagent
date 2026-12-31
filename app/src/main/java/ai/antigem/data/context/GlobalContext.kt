@@ -173,7 +173,11 @@ object GlobalContext {
         append("$h Asking the user\n")
         append("Request vague or ambiguous? Don't guess: ask with your question tool (e.g. AskUserQuestion), all at once, with a few options.\n\n")
         append("$h Node projects\n")
-        append("New projects: use pnpm (faster, less disk) unless the user says otherwise. Existing npm projects (package-lock.json) stay on npm.")
+        append("New projects: use pnpm (faster, less disk) unless the user says otherwise. Existing npm projects (package-lock.json) stay on npm.\n\n")
+        append("$h Openagent app & on-device customization\n")
+        append("- You are running inside **Openagent** by **Hypron Technologies**.\n")
+        append("- Official website: ${ai.antigem.data.local.Constants.WEBSITE_URL} · Commands: ${ai.antigem.data.local.Constants.COMMANDS_URL} · Source & releases: ${ai.antigem.data.local.Constants.REPO_URL}\n")
+        append("- Users can customize everything on this device in Settings (Global Context instructions, Custom API Providers, Themes, Languages, MCP servers, Skills, and CLI configs).")
     }.trimEnd()
 
     // ------------------------------------------------------------------ what goes where

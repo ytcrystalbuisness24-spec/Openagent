@@ -306,6 +306,10 @@ class LocalPtySession(
                 envMap["COLUMNS"] = "$safeCols"
                 envMap["LINES"] = "$safeRows"
                 envMap["PS1"] = "$ "
+                envMap["OPENAGENT_APP_NAME"] = "Openagent"
+                envMap["OPENAGENT_WEBSITE_URL"] = Constants.WEBSITE_URL
+                envMap["OPENAGENT_COMMANDS_URL"] = Constants.COMMANDS_URL
+                envMap["OPENAGENT_REPO_URL"] = Constants.REPO_URL
                 OpenagentKeyVault.exportEnvMap(context).forEach { (k, v) ->
                     if (envMap[k].isNullOrEmpty()) envMap[k] = v
                 }
