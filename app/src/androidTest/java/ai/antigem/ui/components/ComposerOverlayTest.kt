@@ -48,7 +48,7 @@ class ComposerOverlayTest {
                 }
             }
         }
-        val guide = compose.onNodeWithText("/antigem", substring = true).assertIsDisplayed()
+        val guide = compose.onNodeWithText("/openagent", substring = true).assertIsDisplayed()
         val plugins = compose.onNodeWithText("/plu:").assertIsDisplayed()
         assertTrue(guide.fetchSemanticsNode().boundsInRoot.top < plugins.fetchSemanticsNode().boundsInRoot.top)
     }
