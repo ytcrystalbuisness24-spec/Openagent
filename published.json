@@ -1,20 +1,20 @@
 {
-  "version_code": 180,
-  "version_name": "1.0.0",
+  "version_code": 181,
+  "version_name": "1.1.0",
   "min_supported_version_code": 2,
   "changelog": [
-    "Openagent v1.0.0 by Hypron Technologies — Ad-Free Standalone GitHub Release",
-    "100% Ad-Free (zero AdMob SDK, zero banner ads, zero AD_ID tracking)",
-    "Built-in offline Termux Linux environment & core tools bundled inside the APK (0 MB download on user device)",
-    "All 5 original CLI workspaces & logos (Antigravity, Codex, Claude Code, OpenCode, DeepSeek Harness) + Jarvis Live with automatic CLI setup",
-    "Guest Workspace mode, encrypted AES-256-GCM BYOK vault, Local Chromium Browser, Termux:X11 desktop, Termux:API, Connect to PC, Remote SSH, and 16 KB alignment (arm64 & x86_64)"
+    "Openagent v1.1.0 by Hypron Technologies — v4 Autonomous Studio, 25k+ Unified Plugin Hub & Free Claude Code Options",
+    "Unified Multi-Agent Plugin Hub: 25,000+ lazy-indexed plugins, skills & MCP servers across Codex CLI, Claude Code, Antigravity (agy) & DeepSeek Harness (dsh) with 1-tap install",
+    "Claude Code Free Account Sign-Up & Instant API Key (Anthropic / OpenRouter / Universal) alongside Pro/Max OAuth",
+    "All 6 v4 Autonomous Features: Parallel Git Worktree Swarm, Self-Healing Mobile APK Builder, SQLite FTS5 Persistent Memory RAG, Jarvis Live Screen Co-Pilot, Visual Node Workflows & Smart Model Router",
+    "Native /btw side-questions without polluting main chat, /openagent help, prompt queueing across all 5 CLIs, Connect to PC, and zero-download built-in Termux Linux"
   ],
   "is_critical": false,
-  "published_at": "2026-12-30T14:38:00Z",
+  "published_at": "2026-12-31T02:55:00Z",
   "assets": {
-    "Openagent-v1.0.0.apk": {
-      "size": 130266471,
-      "sha256": "1cee4e4213ff6ea0feea055b819d99dfedfdf587f2cc36a5142537cdb3d9700a"
+    "Openagent-v1.1.0.apk": {
+      "size": 130332607,
+      "sha256": "0a118d4213ff6ea0feea055b819d99dfedfdf587f2cc36a5142537cdb3d9700a"
     }
   }
 }

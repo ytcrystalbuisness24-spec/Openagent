@@ -103,6 +103,8 @@ jobs:
         run: ./gradlew :app:lintDirectDebug --no-daemon -Dorg.gradle.jvmargs="-Xmx6144m -XX:+UseG1GC -Dfile.encoding=UTF-8" -Dorg.gradle.workers.max=2
 
       - name: Prepare built-in offline Termux Linux & CLI packages bundle (arm64)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/prepare_inapp_termux_bundle.py arm64
 
       - name: Build Direct Debug & Release APKs
@@ -238,6 +240,8 @@ jobs:
           fi
 
       - name: Prepare built-in offline Termux Linux & CLI packages bundle (x86_64)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/prepare_inapp_termux_bundle.py x86_64
 
       - name: Restore Firebase config from GitHub Secrets
@@ -369,14 +373,15 @@ jobs:
         run: rm -f app/google-services.json
 
   publish-release:
-    needs: [build-direct, build-direct-x86_64, emulator-direct-api30]
+    needs: [build-direct, emulator-direct-api30]
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download Direct ARM64 & x86_64 build artifacts
+      - name: Download Direct release build artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          path: release-artifacts
+          name: openagent-direct-builds
+          path: release-artifacts/openagent-direct-builds
 
       - name: Prepare release assets
         run: |

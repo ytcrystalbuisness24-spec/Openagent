@@ -49,10 +49,13 @@ ZSH_PLUGINS = [
 
 
 def http_get(url: str, headers: dict[str, str] | None = None, timeout: int = 60) -> bytes:
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "Openagent-BundleBuilder/1.0", **(headers or {})},
-    )
+    merged_headers = {"User-Agent": "Openagent-BundleBuilder/1.0"}
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token and "api.github.com" in url:
+        merged_headers["Authorization"] = f"Bearer {token}"
+    if headers:
+        merged_headers.update(headers)
+    req = urllib.request.Request(url, headers=merged_headers)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read()
 
