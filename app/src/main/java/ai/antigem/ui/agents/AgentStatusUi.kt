@@ -349,7 +349,7 @@ fun cursorStatusEntry(
         return AgentStatusEntry(AgentKind.CURSOR, "Installing…", SystemStatus.STARTING.dotColor, "Installing cursor-agent CLI…", pending = true)
     }
     val color = when (state) {
-        ai.antigem.data.agent.cursor.CursorState.READY -> SystemStatus.CONNECTED.dotColor
+        ai.antigem.data.agent.cursor.CursorState.READY -> SystemStatus.READY.dotColor
         ai.antigem.data.agent.cursor.CursorState.CHECKING -> SystemStatus.STARTING.dotColor
         ai.antigem.data.agent.cursor.CursorState.TERMUX_REQUIRED, ai.antigem.data.agent.cursor.CursorState.NOT_INSTALLED -> SystemStatus.OFFLINE.dotColor
         ai.antigem.data.agent.cursor.CursorState.ERROR -> ClaudeStatus.ERROR.dotColor

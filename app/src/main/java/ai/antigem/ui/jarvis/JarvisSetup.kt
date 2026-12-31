@@ -282,7 +282,7 @@ private fun ToolConnection(
                                 busy = false
                             }
                         }
-                        AgentKind.LOCAL -> Unit
+                        AgentKind.LOCAL, AgentKind.CURSOR -> Unit
                     }
                 }
             }

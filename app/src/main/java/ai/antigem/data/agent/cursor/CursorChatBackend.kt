@@ -337,7 +337,7 @@ class CursorChatBackend(
             .map { p ->
                 AiModel(
                     id = p.modelId.trim(),
-                    displayName = "${p.modelId.trim()} (${p.name})",
+                    displayName = "${p.modelId.trim()} (${p.displayName})",
                     family = ModelFamily.CLAUDE,
                     description = "Custom provider: ${p.baseUrl}"
                 )
@@ -418,8 +418,8 @@ class CursorChatBackend(
                         openedBrowser = true
                         backendScope.launch(Dispatchers.Main) {
                             onStatus("Complete login in browser: $url")
-                            runCatching {
-                                OpenagentFreeCliCatalog.openUrlInCustomTabs(context, url)
+                            runCatching<Unit> {
+                                OpenagentFreeCliCatalog.openUrlInAppBrowser(context, url)
                             }.onFailure {
                                 context.startActivity(
                                     Intent(Intent.ACTION_VIEW, Uri.parse(url))
@@ -435,7 +435,7 @@ class CursorChatBackend(
                 if (url != null) {
                     withContext(Dispatchers.Main) {
                         onStatus("Complete login in browser: $url")
-                        OpenagentFreeCliCatalog.openUrlInCustomTabs(context, url)
+                        OpenagentFreeCliCatalog.openUrlInAppBrowser(context, url)
                     }
                 } else {
                     withContext(Dispatchers.Main) {
@@ -459,6 +459,9 @@ class CursorChatBackend(
     }
 
     // ------------------------------------------------------------------ chats
+
+    fun loadMessages(id: String): List<ChatMessage> =
+        chats.load(id)?.messages?.map { it.toChatMessage(id) }.orEmpty()
 
     override fun startNewChat(draft: Conversation?) {
         val id = draft?.id ?: NEW_PREFIX + UUID.randomUUID()
@@ -645,13 +648,12 @@ class CursorChatBackend(
 
                         val proc = pb.start()
                         activeProcess = proc
-                        delivery?.started(null)
                         delivery?.accepted()
 
                         val reader = BufferedReader(InputStreamReader(proc.inputStream, Charsets.UTF_8))
-                        var line: String?
-                        while (isActive && reader.readLine().also { line = it } != null) {
-                            val clean = stripAnsi(line ?: continue)
+                        while (isActive) {
+                            val line = reader.readLine() ?: break
+                            val clean = stripAnsi(line)
                             if (streamBuilder.isNotEmpty()) streamBuilder.append('\n')
                             streamBuilder.append(clean)
                             publishStream(streaming = true)
@@ -719,7 +721,8 @@ class CursorChatBackend(
         emitMessages()
     }
 
-    override fun interruptForQueue(message: PendingMessage) {
+    override suspend fun interruptForQueue(turn: QueueTurn, message: PendingMessage): Boolean {
         stopStreaming()
+        return true
     }
 }

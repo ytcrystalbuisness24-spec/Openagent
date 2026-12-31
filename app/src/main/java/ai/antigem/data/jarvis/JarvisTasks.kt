@@ -419,7 +419,7 @@ object JarvisTasks {
     /** The task's last reply text, whole (its thinking and tool markers out, an error as one closing line). */
     suspend fun fullReply(t: Task): String {
         val msgs = when (t.agent) {
-            AgentKind.LOCAL -> emptyList()
+            AgentKind.LOCAL, AgentKind.CURSOR -> emptyList()
             AgentKind.DSH -> dshBackends[t.id]?.messages?.value?.takeIf { it.isNotEmpty() } ?: runCatching { JarvisController.readChat(t.id) }.getOrDefault(emptyList())
             AgentKind.CLAUDE -> claudeBackends[t.id]?.messages?.value?.takeIf { it.isNotEmpty() } ?: runCatching { JarvisController.readChat(t.id) }.getOrDefault(emptyList())
             AgentKind.OPENCODE -> openCodeBackends[t.id]?.messages?.value?.takeIf { it.isNotEmpty() } ?: runCatching { JarvisController.readChat(t.id) }.getOrDefault(emptyList())

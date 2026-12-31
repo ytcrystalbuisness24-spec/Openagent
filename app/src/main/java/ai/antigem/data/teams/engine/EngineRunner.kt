@@ -75,7 +75,7 @@ class EngineRunner(private val app: Application, private val scope: CoroutineSco
             AgentKind.OPENCODE -> vm.openCodeBackend.previewPage(id, cursor, detail)
             AgentKind.DSH -> vm.dshBackend.previewPage(id, cursor, detail)
             AgentKind.AGY -> return hubPage(id, cursor)
-            AgentKind.LOCAL -> error("Unsupported Teams agent")
+            AgentKind.LOCAL, AgentKind.CURSOR -> error("Unsupported Teams agent")
         }
         return WorkPage(messages, older?.takeUnless { it == cursor })
     }

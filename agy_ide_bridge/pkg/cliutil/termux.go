@@ -50,12 +50,24 @@ func InstallTermuxPackages(prefix string, run func(bin string, args ...string) e
 
 	bin := pkgBin
 	_, aptErr := os.Stat(aptGet)
+	offlineCache := false
+	if debMatches, _ := filepath.Glob(filepath.Join(prefix, "var", "cache", "apt", "archives", "*.deb")); len(debMatches) > 0 {
+		offlineCache = true
+	}
+	hasNodeJS := false
+	for _, p := range packages {
+		if p == "nodejs" {
+			hasNodeJS = true
+			break
+		}
+	}
+
 	updateOK := true
 	if aptErr == nil {
 		bin = aptGet
 		if err := run(bin, "update"); err != nil {
 			updateOK = false
-			// Refresh mirror and retry apt-get update once if mirror failed.
+			// Only retry or fall back offline when a real APT tree/cache exists on disk.
 			aptDir := filepath.Join(prefix, "etc", "apt")
 			if st, err2 := os.Stat(aptDir); err2 == nil && st.IsDir() {
 				_ = os.WriteFile(filepath.Join(aptDir, "sources.list"),
@@ -64,32 +76,39 @@ func InstallTermuxPackages(prefix string, run func(bin string, args ...string) e
 					updateOK = true
 				}
 			}
+			if !updateOK && !offlineCache {
+				return err
+			}
 		}
 	} else if _, err := os.Stat(pkgBin); err != nil {
 		bin = aptGet
 		if err := run(bin, "update"); err != nil {
+			if !offlineCache {
+				return err
+			}
 			updateOK = false
 		}
 	}
 
 	// Remove conflicting nodejs-lts cleanly when upgrading to Termux nodejs (24+/26+).
-	for _, p := range packages {
-		if p == "nodejs" {
-			dpkgBin := filepath.Join(prefix, "bin", "dpkg")
-			if _, st := os.Stat(dpkgBin); st == nil {
-				_ = run(dpkgBin, "--remove", "--force-depends", "nodejs-lts")
-			}
-			break
+	if hasNodeJS {
+		dpkgBin := filepath.Join(prefix, "bin", "dpkg")
+		if _, st := os.Stat(dpkgBin); st == nil {
+			_ = run(dpkgBin, "--remove", "--force-depends", "nodejs-lts")
 		}
 	}
 
 	// APT's -y leaves dpkg conffile prompts unanswered. Match bootstrap's
 	// policy: take the default, keeping the current file if there is no default.
-	args := []string{"install", "-y", "--allow-downgrades",
+	args := []string{"install", "-y"}
+	if hasNodeJS {
+		args = append(args, "--allow-downgrades")
+	}
+	args = append(args,
 		"-o", "Dpkg::Options::=--force-confdef",
 		"-o", "Dpkg::Options::=--force-confold",
-	}
-	if !updateOK {
+	)
+	if !updateOK && offlineCache {
 		args = append(args, "--no-download")
 	}
 	err := run(bin, append(args, packages...)...)
