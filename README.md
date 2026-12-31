@@ -4,9 +4,10 @@
 
 # Openagent
 
-### By **Hypron Technologies** (`ai.openagt` · `v1.3.1`)
+### By **Hypron Technologies** (`ai.openagt` · Stable `v1.3.1` · Beta `v2.0.9-beta.1`)
 
-[![Release v1.3.1](https://img.shields.io/badge/Release-v1.3.1-2563EB?style=for-the-badge)](https://github.com/ytcrystalbuisness24-spec/Openagent/releases/tag/v1.3.1)
+[![Release v1.3.1](https://img.shields.io/badge/Stable-v1.3.1-2563EB?style=for-the-badge)](https://github.com/ytcrystalbuisness24-spec/Openagent/releases/tag/v1.3.1)
+[![Beta v2.0.9-beta.1](https://img.shields.io/badge/Beta-v2.0.9--beta.1-7C3AED?style=for-the-badge)](https://github.com/ytcrystalbuisness24-spec/Openagent/releases/tag/v2.0.9-beta.1)
 [![Android API 24-36](https://img.shields.io/badge/Android-7.0_to_16+-10B981?style=for-the-badge)](https://website-eight-lilac-65.vercel.app/)
 [![License GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-7C3AED?style=for-the-badge)](LICENSE)
 [![Zero Ads](https://img.shields.io/badge/Ads-0%25_Ad--Free-00B4D8?style=for-the-badge)](docs/privacy.html)
@@ -17,7 +18,7 @@
 
 <br />
 
-<img src="docs/assets/openagent-hero-banner.png" alt="Openagent v1.3.0 — 6 AI CLI Workspaces + Termux Linux" width="100%" />
+<img src="docs/assets/openagent-hero-banner.png" alt="Openagent — 5 AI CLI Workspaces + Termux Linux" width="100%" />
 
 </div>
 
@@ -25,16 +26,20 @@
 
 ## Live Preview & Visual Tour
 
-> **Watch the v1.3.0 Showcase Video:** [Openagent v1.3.0 Showcase MP4](https://website-eight-lilac-65.vercel.app/assets/openagent-v130-showcase.mp4)
+> **Watch the Showcase Video:** [Openagent Showcase MP4](https://website-eight-lilac-65.vercel.app/assets/openagent-v130-showcase.mp4)
 
 <p align="center">
-  <img src="docs/assets/openagent-cursor-providers.png" alt="Real Cursor CLI + Custom API Providers + Keystore Vault" width="49%" />
-  <img src="docs/assets/openagent-features-grid.png" alt="Offline Connect to PC & 25,000+ Multi-Agent Plugin Hub" width="49%" />
+  <img src="docs/assets/openagent-features-grid.png" alt="Native Connect to PC & 5 AI CLI Workspaces" width="90%" />
 </p>
 
 ---
 
-## What's New in v1.3.1
+## What's New in v2.0.9-beta.1 (Beta) & v1.3.1 (Stable)
+
+0. **Antigravity Gemini API Key Bridge & Quota Separation (`v2.0.9-beta.1`):**
+   - Directly links **Settings → Custom API Providers** to Antigravity's Keystore-backed `AgyProvider` socket auth.
+   - Clearly separates **Google OAuth (5-hour rolling & 7-day weekly quota)** from **Gemini API Key (Google AI Studio project billing)**.
+   - Adds live endpoint latency (`ms`), real on-disk CLI sync status chips, 1-tap **Re-Sync All**, and complete `Openagent` rebranding across Agent Memory prompt/index headers and Go bridge logs.
 
 1. **Native Connect to PC & Clean Drawer Navigation:**
    - Restored the clean native Connect to PC experience and pinned **Connect to PC** directly inside the left hamburger drawer right alongside **Mini Apps** and **Accounts**.

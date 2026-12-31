@@ -102,7 +102,8 @@ data class CustomProviderTestResult(
     val ok: Boolean,
     val statusCode: Int,
     val message: String,
-    val discoveredModels: List<String> = emptyList()
+    val discoveredModels: List<String> = emptyList(),
+    val latencyMs: Long = 0L
 )
 
 data class ResolvedCustomProvider(
@@ -282,6 +283,7 @@ object OpenagentCustomProviders {
         }
         val key = (overrideApiKey ?: getApiKey(context, spec)).orEmpty().trim()
         val url = if (base.endsWith("/models")) base else "$base${spec.type.modelsPathSuffix}"
+        val startedNs = System.nanoTime()
         runCatching {
             val reqBuilder = Request.Builder().url(url).get()
             if (key.isNotEmpty()) {
@@ -297,13 +299,15 @@ object OpenagentCustomProviders {
                 if (k.isNotBlank()) reqBuilder.header(k.trim(), v)
             }
             httpClient.newCall(reqBuilder.build()).execute().use { resp ->
+                val latencyMs = ((System.nanoTime() - startedNs) / 1_000_000L).coerceAtLeast(1L)
                 val bodyStr = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) {
                     val snippet = bodyStr.take(180).replace('\n', ' ')
                     return@use CustomProviderTestResult(
                         ok = false,
                         statusCode = resp.code,
-                        message = "HTTP ${resp.code}${if (snippet.isNotBlank()) ": $snippet" else ""}"
+                        message = "HTTP ${resp.code} · ${latencyMs}ms${if (snippet.isNotBlank()) ": $snippet" else ""}",
+                        latencyMs = latencyMs
                     )
                 }
                 val models = mutableListOf<String>()
@@ -320,13 +324,32 @@ object OpenagentCustomProviders {
                 CustomProviderTestResult(
                     ok = true,
                     statusCode = resp.code,
-                    message = if (models.isNotEmpty()) "HTTP ${resp.code} · ${models.size} models verified" else "HTTP ${resp.code} OK",
-                    discoveredModels = models
+                    message = if (models.isNotEmpty()) "HTTP ${resp.code} · ${latencyMs}ms · ${models.size} models verified" else "HTTP ${resp.code} OK · ${latencyMs}ms",
+                    discoveredModels = models,
+                    latencyMs = latencyMs
                 )
             }
         }.getOrElse { e ->
             CustomProviderTestResult(false, 0, e.message ?: "Connection failed")
         }
+    }
+
+    /** Returns live on-disk config sync status across all 5 Openagent CLIs. */
+    fun cliSyncStatus(context: Context): List<Pair<String, Boolean>> {
+        val homeDir = runCatching { LocalEnvironmentManager.getHomeDir(context.applicationContext) }.getOrNull()
+        val codexOk = homeDir != null && File(homeDir, ".codex/config.toml").exists()
+        val claudeOk = homeDir != null && File(homeDir, ".claude/agy_providers.json").exists()
+        val openCodeOk = homeDir != null && File(homeDir, ".config/opencode/opencode.json").exists()
+        val dshOk = homeDir != null && File(homeDir, ".local/share/dsh/config.json").exists()
+        val agyState = ai.antigem.data.agent.agy.AgyProvider.state.value
+        val agyOk = agyState.saved || agyState.enabled
+        return listOf(
+            "Antigravity" to agyOk,
+            "Codex" to codexOk,
+            "Claude Code" to claudeOk,
+            "OpenCode" to openCodeOk,
+            "DeepSeek" to dshOk
+        )
     }
 
     /**

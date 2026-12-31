@@ -176,5 +176,9 @@ class OpenagentCustomProvidersTest {
         assertEquals("sk-or-custom", env["OPENROUTER_API_KEY"])
         // Existing native Keystore key MUST NOT be overridden
         assertFalse(env.containsKey("DEEPSEEK_API_KEY"))
+
+        val res = CustomProviderTestResult(ok = true, statusCode = 200, message = "HTTP 200 OK · 120ms", latencyMs = 120L)
+        assertEquals(120L, res.latencyMs)
+        assertTrue(res.ok)
     }
 }

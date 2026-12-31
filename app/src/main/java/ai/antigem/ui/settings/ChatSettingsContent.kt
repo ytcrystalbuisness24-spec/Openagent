@@ -113,7 +113,7 @@ internal fun ChatSettingsContent(
                 ACCOUNT -> AccountScreen(onOpenBrowser = { url ->
                     ai.antigem.data.local.OpenagentFreeCliCatalog.openUrlInAppBrowser(context, url)
                 })
-                CUSTOM_PROVIDERS -> CustomProvidersScreen()
+                CUSTOM_PROVIDERS -> CustomProvidersScreen(onOpenAgyProvider = { nav.open(AGY_PROVIDER) })
                 NOTIFICATIONS -> ai.antigem.ui.settings.notifications.NotificationsPage(nav::open)
                 LANGUAGE, LANGUAGE_STORE, LANGUAGE_CREATE -> LanguageScreen(section, nav::open) { nav.open(SettingsRoute.LanguageTexts(it)) }
                 LANGUAGE_TEXTS -> ai.antigem.ui.settings.language.LanguageTextsScreen((route as SettingsRoute.LanguageTexts).id,

@@ -53,6 +53,11 @@ internal fun AgyProviderPage(backend: AgyChatBackend) {
                     }
                 }
                 Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Quota separation: Google account uses your 5-hour rolling & 7-day weekly quota. Gemini API key bills your Google AI Studio project separately without consuming your 5h/7d account quota.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                     Text(L.agyProvider.billing, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                     state.problem?.let {

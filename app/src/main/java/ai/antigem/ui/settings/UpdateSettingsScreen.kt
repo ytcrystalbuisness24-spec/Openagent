@@ -117,6 +117,11 @@ internal fun UpdateSettingsScreen(agentsFirst: Boolean = false) {
                 SettingsSection.UPDATES, L.settings.dialog.checkForUpdates, hint = L.settings.dialog.checksGithubReleasesForNewVersions,
                 keywords = "software updates manual version upgrade"
             )) { Text(L.settings.dialog.checkForUpdates) }
+            Text(
+                "Note: Android requires a signed APK upgrade when app code changes — it installs in-place without uninstalling so your Termux Linux, API keys, settings, and chats stay intact. CLIs, plugins, languages, and STEM bundles update individually.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         if (!BuildConfig.IS_ALPHA) SettingsCardRow {
             SearchableSetting(SettingsSection.UPDATES, L.settings.updateSettings.getBetaUpdates2,

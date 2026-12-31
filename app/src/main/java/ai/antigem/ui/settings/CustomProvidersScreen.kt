@@ -17,9 +17,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Api
+import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.NetworkCheck
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -48,6 +50,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ai.antigem.data.agent.agy.AgyProvider
 import ai.antigem.data.local.CustomProviderSpec
 import ai.antigem.data.local.CustomProviderTestResult
 import ai.antigem.data.local.CustomProviderType
@@ -87,11 +90,17 @@ private val BUILT_IN_PRESETS = listOf(
     BuiltInProviderPreset("Ollama (Local)", CustomProviderType.CUSTOM, "http://localhost:11434/v1", "qwen2.5-coder:7b")
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CustomProvidersScreen() {
+fun CustomProvidersScreen(onOpenAgyProvider: (() -> Unit)? = null) {
     val context = LocalContext.current
     val rev by OpenagentCustomProviders.revision.collectAsState()
+    val agyState by AgyProvider.state.collectAsState()
     val providers = remember(rev) { OpenagentCustomProviders.list(context) }
+    var syncTick by remember { mutableStateOf(0) }
+    val syncStatus = remember(rev, syncTick, agyState.saved, agyState.enabled) {
+        OpenagentCustomProviders.cliSyncStatus(context)
+    }
     var editing by remember { mutableStateOf<CustomProviderSpec?>(null) }
 
     ConnectionColumn {
@@ -120,6 +129,65 @@ fun CustomProvidersScreen() {
                     Icon(Icons.Outlined.Add, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(L.customProviders.addProvider)
+                }
+            }
+        }
+
+        // Antigravity Official Auth & Quota Separation Card
+        ConnectionCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Outlined.Cloud, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Antigravity Auth & Quota Separation", fontWeight = FontWeight.SemiBold, fontSize = 14.5.sp)
+                    Text(
+                        when {
+                            agyState.enabled -> "Active: Gemini API Key (Google AI Studio billing — 5h & 7d Google Account quota untouched)"
+                            agyState.saved -> "Active: Google Account (5h & 7d rolling quota) · Gemini API Key saved & ready"
+                            else -> "Active: Google Account (5h & 7d rolling quota) · Add a Gemini API key to separate billing"
+                        },
+                        fontSize = 11.5.sp,
+                        color = if (agyState.enabled) Color(0xFF10B981) else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            if (onOpenAgyProvider != null) {
+                OutlinedButton(onClick = onOpenAgyProvider, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        if (agyState.enabled) "Switch Antigravity Auth / Manage Key" else "Open Antigravity Key & Quota Mode",
+                        fontSize = 12.sp
+                    )
+                }
+            }
+        }
+
+        // Live CLI Config Sync Status Card
+        ConnectionCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Live CLI Sync Status", fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, modifier = Modifier.weight(1f))
+                TextButton(onClick = {
+                    OpenagentCustomProviders.syncAllToCliConfigs(context)
+                    syncTick++
+                    Toast.makeText(context, "Synced custom providers across all CLIs", Toast.LENGTH_SHORT).show()
+                }) {
+                    Icon(Icons.Outlined.Refresh, null, Modifier.size(15.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Re-Sync All", fontSize = 11.5.sp)
+                }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                syncStatus.forEach { (cliName, ready) ->
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = if (ready) Color(0xFF10B981).copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceVariant
+                    ) {
+                        Text(
+                            "$cliName: ${if (ready) "Ready" else "Pending"}",
+                            fontSize = 10.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = if (ready) Color(0xFF059669) else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                        )
+                    }
                 }
             }
         }
@@ -165,6 +233,23 @@ fun CustomProvidersScreen() {
                             Icon(Icons.Outlined.DeleteOutline, L.customProviders.delete, tint = MaterialTheme.colorScheme.error)
                         }
                     }
+                    if (spec.type == CustomProviderType.GOOGLE_COMPAT && hasKey && "antigravity" in spec.targetClis) {
+                        OutlinedButton(
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
+                                val key = OpenagentCustomProviders.getApiKey(context, spec).orEmpty()
+                                if (key.isNotBlank()) {
+                                    AgyProvider.save(key)
+                                    Toast.makeText(context, "Key synced to Antigravity Hub", Toast.LENGTH_SHORT).show()
+                                    onOpenAgyProvider?.invoke()
+                                }
+                            }
+                        ) {
+                            Icon(Icons.Outlined.Cloud, null, Modifier.size(15.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Use This Key in Antigravity Hub", fontSize = 12.sp)
+                        }
+                    }
                 }
             }
         }
@@ -208,9 +293,19 @@ fun CustomProvidersScreen() {
         CustomProviderEditorDialog(
             initial = initial,
             onDismiss = { editing = null },
-            onSave = { updated, apiKey ->
+            onSave = { updated, apiKey, syncAgy ->
                 OpenagentCustomProviders.save(context, updated, apiKey)
-                Toast.makeText(context, "${updated.displayName} saved in Keystore", Toast.LENGTH_SHORT).show()
+                val syncedAgy = syncAgy && updated.type == CustomProviderType.GOOGLE_COMPAT &&
+                    "antigravity" in updated.targetClis && apiKey.isNotBlank() && AgyProvider.supported()
+                if (syncedAgy) {
+                    AgyProvider.save(apiKey)
+                }
+                Toast.makeText(
+                    context,
+                    if (syncedAgy) "${updated.displayName} saved & linked to Antigravity Hub"
+                    else "${updated.displayName} saved in Keystore",
+                    Toast.LENGTH_SHORT
+                ).show()
                 editing = null
             }
         )
@@ -222,7 +317,7 @@ fun CustomProvidersScreen() {
 private fun CustomProviderEditorDialog(
     initial: CustomProviderSpec,
     onDismiss: () -> Unit,
-    onSave: (CustomProviderSpec, String) -> Unit
+    onSave: (CustomProviderSpec, String, Boolean) -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -240,6 +335,7 @@ private fun CustomProviderEditorDialog(
         mutableStateOf(initial.customHeaders.entries.joinToString("\n") { "${it.key}: ${it.value}" })
     }
     var targetClis by remember { mutableStateOf(initial.targetClis) }
+    var syncToAgy by remember { mutableStateOf(true) }
     var testing by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<CustomProviderTestResult?>(null) }
 
@@ -362,6 +458,22 @@ private fun CustomProviderEditorDialog(
                         )
                     }
                 }
+                if (type == CustomProviderType.GOOGLE_COMPAT && "antigravity" in targetClis && apiKey.isNotBlank()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Link to Antigravity Hub", fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                            Text(
+                                "Separate billing from Google 5h & 7d account quota",
+                                fontSize = 10.5.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(checked = syncToAgy, onCheckedChange = { syncToAgy = it })
+                    }
+                }
                 OutlinedButton(
                     enabled = !testing,
                     modifier = Modifier.fillMaxWidth(),
@@ -402,7 +514,7 @@ private fun CustomProviderEditorDialog(
         confirmButton = {
             Button(
                 enabled = baseUrl.startsWith("http://") || baseUrl.startsWith("https://"),
-                onClick = { onSave(buildSpec(), apiKey) }
+                onClick = { onSave(buildSpec(), apiKey, syncToAgy) }
             ) { Text(L.customProviders.save) }
         },
         dismissButton = {
