@@ -400,7 +400,7 @@ class DesktopMarkdownRenderTest {
             compose.onNodeWithText("Local Guide").assertExists()
             compose.onNodeWithTag("desktop-mermaid-fallback").assertExists()
             assertTrue(openedUrls.isEmpty())
-            assertEquals(mdFile.absolutePath, previewed?.first)
+            assertEquals(mdFile.absolutePath.replace('\\', '/'), previewed?.first?.replace('\\', '/'))
         } finally {
             tempDir.deleteRecursively()
         }

@@ -98,7 +98,20 @@ abstract class QueueFiles(private val dir: File) : QueueStorage {
     }
 
     protected open fun replace(temp: File, target: File) {
-        if (!temp.renameTo(target)) throw IOException("Cannot replace queue file")
+        try {
+            java.nio.file.Files.move(
+                temp.toPath(),
+                target.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE
+            )
+        } catch (_: java.nio.file.AtomicMoveNotSupportedException) {
+            java.nio.file.Files.move(
+                temp.toPath(),
+                target.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING
+            )
+        }
     }
 
     /** Rename within the same private directory so a crash leaves the previous file intact. */

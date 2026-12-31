@@ -126,7 +126,7 @@ internal class GenerationHub(
     }
 
     private inner class Session(val token: String) : HubBindings {
-        override val userAgent = "AntiGem-Desktop"
+        override val userAgent = "Openagent-Desktop"
         override val framedHeader = header
         override fun csrf() = token
         @Volatile private var retired = false

@@ -215,6 +215,13 @@ internal fun AppInformation() {
                 Modifier.searchableSetting(SettingsSection.ABOUT, L.settings.dialog.android, keywords = "os sdk api"))
             SettingsDetailRow(details.nativeArchitecture, Build.SUPPORTED_ABIS.firstOrNull() ?: BuildConfig.TARGET_ABI,
                 Modifier.searchableSetting(SettingsSection.ABOUT, L.settings.dialog.nativeArchitecture, keywords = "cpu abi"))
+            val variantLabel = when (BuildConfig.APK_SUFFIX) {
+                "-chroot" -> "ARM64 + Ubuntu Chroot"
+                "-x86_64" -> "x86_64 (Tablets / Chromebooks)"
+                else -> "Standard ARM64 (${BuildConfig.TARGET_ABI})"
+            }
+            SettingsDetailRow("APK Variant", variantLabel,
+                Modifier.searchableSetting(SettingsSection.ABOUT, "APK Variant", keywords = "apk variant chroot x86_64 arm64"))
         }
         ConnectionCard {
             Row(

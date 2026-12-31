@@ -248,8 +248,10 @@ object ScopedFileLinkRouter {
             val rootFile = File(rootPath)
             val targetFile = File(resolved)
             if (rootFile.exists() && targetFile.exists()) {
-                val canonicalRoot = runCatching { rootFile.canonicalFile }.getOrNull()
-                val canonicalTarget = runCatching { targetFile.canonicalFile }.getOrNull()
+                val canonicalRoot = runCatching { rootFile.toPath().toRealPath().toFile() }
+                    .getOrElse { runCatching { rootFile.canonicalFile }.getOrNull() }
+                val canonicalTarget = runCatching { targetFile.toPath().toRealPath().toFile() }
+                    .getOrElse { runCatching { targetFile.canonicalFile }.getOrNull() }
                 if (canonicalRoot != null && canonicalTarget != null) {
                     val cr = HostFileUri.folderKey(canonicalRoot.path)
                     val ct = HostFileUri.folderKey(canonicalTarget.path)

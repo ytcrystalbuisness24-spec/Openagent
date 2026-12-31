@@ -11,16 +11,15 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 185,
-    "version_name": "2.0.9-beta.1",
+    "version_code": 186,
+    "version_name": "3.0.0-beta.1",
     "changelog": [
-      "Openagent v2.0.9-beta.1 — Direct Antigravity Gemini API Key Bridge, Separate 5h/7d OAuth vs API Billing Quota & Live Latency Diagnostics",
-      "Connected Settings → Custom API Providers directly to Antigravity's official Keystore-backed Gemini API Key authentication (AgyProvider) with 1-tap sync & switching",
-      "Clear Quota Separation across Antigravity & Custom Providers: Google OAuth (5-hour & 7-day rolling quota) vs Gemini API Key (separate AI Studio project billing)",
-      "Added live endpoint latency measurement (ms) on connection tests, real on-disk CLI sync status panel, and 1-tap Re-Sync All CLI Configs",
-      "Fixed DeepSeek Harness (dsh) pnpm exec format error (ENOEXEC on Termux shebang-less pnpm 11/12 wrapper) via executable pnpm-native/node/sh shim & enabled arm64 + x86_64 Android support",
-      "Rebranded remaining Agent Memory prompt/index headers, Go bridge banners, backup/clone scripts, and README visuals cleanly to Openagent",
-      "Added honest in-place update info inside Settings → Updates explaining what updates individually vs APK upgrades (preserving all Termux data, keys & chats)"
+      "Openagent v3.0.0-beta.1 — Cross-Platform Release (Android ARM64 / Chroot / x86_64 · Windows · Linux) & Complete Openagent Agent Identity",
+      "Added auto-detecting website downloader (auto-selects Windows, Linux, Android ARM64, or Android x86_64 build from visitor OS/CPU)",
+      "Fixed Windows desktop atomic queue replacement, NTFS symlink containment, and cross-platform path assertions in CI",
+      "Fixed DeepSeek Harness (dsh) pnpm exec format error (ENOEXEC on Termux shebang-less pnpm) and unlocked arm64 + x86_64 Android support",
+      "Connected Settings → Custom API Providers directly to Antigravity Keystore-backed Gemini API Key auth with clear 5h/7d OAuth vs API Billing quota separation",
+      "Purged remaining AntiGem prompt/service/UA/memory strings across agents, slash commands, Go bridge, and Desktop so agents consistently identify as Openagent"
     ]
   }
 }

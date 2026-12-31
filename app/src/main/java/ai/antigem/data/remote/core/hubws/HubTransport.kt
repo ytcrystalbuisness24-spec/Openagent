@@ -69,7 +69,7 @@ object HubTransport {
 }
 
 private object AndroidHubBindings : HubBindings {
-    override val userAgent = "antiGem-Android-Native"
+    override val userAgent = "Openagent-Android-Native"
     override val framedHeader get() = AuthPreferences.currentFramedHeader
     override val standardCsrf get() = AuthPreferences.pcOverride != null
     override fun csrf() = AgyOkHttpClient.resolveCsrfToken()

@@ -4,10 +4,10 @@
 
 # Openagent
 
-### By **Hypron Technologies** (`ai.openagt` · Stable `v1.3.1` · Beta `v2.0.9-beta.1`)
+### By **Hypron Technologies** (`ai.openagt` · Stable `v1.3.1` · Beta `v3.0.0-beta.1`)
 
 [![Release v1.3.1](https://img.shields.io/badge/Stable-v1.3.1-2563EB?style=for-the-badge)](https://github.com/ytcrystalbuisness24-spec/Openagent/releases/tag/v1.3.1)
-[![Beta v2.0.9-beta.1](https://img.shields.io/badge/Beta-v2.0.9--beta.1-7C3AED?style=for-the-badge)](https://github.com/ytcrystalbuisness24-spec/Openagent/releases/tag/v2.0.9-beta.1)
+[![Beta v3.0.0-beta.1](https://img.shields.io/badge/Beta-v3.0.0--beta.1-7C3AED?style=for-the-badge)](https://github.com/ytcrystalbuisness24-spec/Openagent/releases/tag/v3.0.0-beta.1)
 [![Android API 24-36](https://img.shields.io/badge/Android-7.0_to_16+-10B981?style=for-the-badge)](https://website-eight-lilac-65.vercel.app/)
 [![License GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-7C3AED?style=for-the-badge)](LICENSE)
 [![Zero Ads](https://img.shields.io/badge/Ads-0%25_Ad--Free-00B4D8?style=for-the-badge)](docs/privacy.html)
@@ -34,12 +34,13 @@
 
 ---
 
-## What's New in v2.0.9-beta.1 (Beta) & v1.3.1 (Stable)
+## What's New in v3.0.0-beta.1 (Beta) & v1.3.1 (Stable)
 
-0. **Antigravity Gemini API Key Bridge & Quota Separation (`v2.0.9-beta.1`):**
-   - Directly links **Settings → Custom API Providers** to Antigravity's Keystore-backed `AgyProvider` socket auth.
-   - Clearly separates **Google OAuth (5-hour rolling & 7-day weekly quota)** from **Gemini API Key (Google AI Studio project billing)**.
-   - Adds live endpoint latency (`ms`), real on-disk CLI sync status chips, 1-tap **Re-Sync All**, and complete `Openagent` rebranding across Agent Memory prompt/index headers and Go bridge logs.
+0. **Cross-Platform v3.0.0-beta.1 (Android · Windows · Linux) & Complete Openagent Identity:**
+   - **Auto-Detecting Website Downloads:** Automatically detects Windows, Linux, Android ARM64, or Android x86_64 visitors on `website-eight-lilac-65.vercel.app`.
+   - **Antigravity Gemini API Key Bridge & Quota Separation:** Directly links **Settings → Custom API Providers** to Antigravity's Keystore-backed `AgyProvider` socket auth, keeping **Google OAuth (5h/7d quota)** separate from **Gemini API Key billing**.
+   - **Windows & Linux Fixes:** Fixed `QueueFiles` atomic replacement, NTFS symlink containment, `dsh` `pnpm` `exec format error` (`ENOEXEC`), and unlocked `arm64` + `x86_64` Android support.
+   - **Full Openagent Rebranding:** Purged remaining `"AntiGem"` strings across agent prompts, slash commands, Go bridge logs, and Desktop so every AI agent identifies as **Openagent**.
 
 1. **Native Connect to PC & Clean Drawer Navigation:**
    - Restored the clean native Connect to PC experience and pinned **Connect to PC** directly inside the left hamburger drawer right alongside **Mini Apps** and **Accounts**.
@@ -65,7 +66,7 @@
 - **Guest Workspace & Android Keystore AES-256-GCM BYOK:**
   - Starts cleanly in Guest Workspace mode with zero forced cloud login walls.
 - **All Platforms & All Devices (Android · Windows · Linux):**
-  - **Android:** `arm64-v8a` phones/tablets (`Openagent-v2.0.9-beta.1.apk`), rooted Ubuntu Chroot (`-chroot.apk`), and `x86_64` tablets/Chromebooks/emulators (`-x86_64.apk`).
+  - **Android:** `arm64-v8a` phones/tablets (`Openagent-v3.0.0-beta.1.apk`), rooted Ubuntu Chroot (`-chroot.apk`), and `x86_64` tablets/Chromebooks/emulators (`-x86_64.apk`).
   - **Windows & Linux Desktop:** Native Compose Desktop app (`Openagent-Desktop` `.zip`/`.msi` for Windows, `.deb`/`.tar.gz` for Linux) + cross-compiled Go Bridge binaries (`windows/amd64`, `windows/arm64`, `linux/amd64`, `linux/arm64`).
 
 ---

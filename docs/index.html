@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Openagent v1.3.1 — 5 AI CLI Workspaces, Connect to PC &amp; Custom API Providers</title>
-  <meta name="description" content="Openagent v1.3.1 by Hypron Technologies — Multi-agent coding workspace uniting Antigravity, Codex, Claude Code, OpenCode, DeepSeek Harness, Jarvis Live, Connect to PC, AES-256 Custom Providers, built-in Termux Linux, Termux:X11, and Termux:API." />
+  <title>Openagent v3.0.0-beta.1 — 5 AI CLI Workspaces · Android, Windows &amp; Linux</title>
+  <meta name="description" content="Openagent v3.0.0-beta.1 by Hypron Technologies — Multi-agent coding workspace uniting Antigravity, Codex, Claude Code, OpenCode, DeepSeek Harness, Jarvis Live, Connect to PC, AES-256 Custom Providers, built-in Termux Linux, Windows &amp; Linux Desktop." />
   <link rel="icon" type="image/svg+xml" href="./openagent-logo.svg" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -15,7 +15,7 @@
     <div class="nav-inner">
       <a class="brand" href="./index.html">
         <img class="brand-mark" src="./openagent-logo.svg" alt="Openagent logo" />
-        <span>Openagent <small style="opacity:.7;font-size:.75em;">v1.3.1</small></span>
+        <span>Openagent <small style="opacity:.7;font-size:.75em;">v3.0.0-beta.1</small></span>
       </a>
       <div class="nav-links">
         <a href="#workspaces">5 Workspaces</a>
@@ -51,17 +51,26 @@
         </svg>
       </div>
 
-      <div class="eyebrow stagger stagger-1">Hypron Technologies · Stable v1.3.1 · Beta v2.0.9-beta.1 · Hardware Keystore AES-256</div>
+      <div class="eyebrow stagger stagger-1">Hypron Technologies · Stable v1.3.1 · Beta v3.0.0-beta.1 · Android · Windows · Linux</div>
       <h1 class="stagger stagger-2">Five AI Workspaces. One <span class="gradient-text">Openagent</span> Studio.</h1>
       <p class="lead stagger stagger-3">
-        Openagent unites Antigravity, Codex, Claude Code, OpenCode, DeepSeek Harness, and Jarvis Live inside one native Android studio — with built-in offline Termux Linux, OpenTerm PTY, Termux:X11, Connect to PC, Remote SSH, and encrypted BYOK presets.
+        Openagent unites Antigravity, Codex, Claude Code, OpenCode, DeepSeek Harness, and Jarvis Live across Android, Windows, and Linux — with built-in offline Termux Linux, OpenTerm PTY, Termux:X11, Connect to PC, Remote SSH, and encrypted BYOK presets.
       </p>
+      <div id="detected-device-pill" class="pill pill-green" style="margin-bottom: 14px; display: inline-block;">Detecting your device &amp; architecture…</div>
       <div class="cta-row stagger stagger-4">
-        <a class="btn btn-primary" href="https://github.com/ytcrystalbuisness24-spec/Openagent/releases/download/v2.0.9-beta.1/Openagent-v2.0.9-beta.1.apk">Download v2.0.9-beta.1 (Beta)</a>
+        <a id="smart-download-btn" class="btn btn-primary" href="https://github.com/ytcrystalbuisness24-spec/Openagent/releases/download/v3.0.0-beta.1/Openagent-v3.0.0-beta.1.apk" download>Download v3.0.0-beta.1</a>
         <a class="btn btn-secondary" href="https://github.com/ytcrystalbuisness24-spec/Openagent/releases/download/v1.3.1/Openagent-v1.3.1.apk">Stable v1.3.1 APK</a>
         <a class="btn btn-secondary" href="./commands.html">Commands</a>
         <a class="btn btn-secondary" href="https://github.com/ytcrystalbuisness24-spec/Openagent">GitHub Source</a>
       </div>
+      <div id="platform-picker" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px;">
+        <button type="button" class="btn btn-secondary platform-btn" data-platform="android-arm64" style="padding:7px 12px; font-size:12px;">Android ARM64</button>
+        <button type="button" class="btn btn-secondary platform-btn" data-platform="android-chroot" style="padding:7px 12px; font-size:12px;">Android Rooted Chroot</button>
+        <button type="button" class="btn btn-secondary platform-btn" data-platform="android-x86_64" style="padding:7px 12px; font-size:12px;">Android x86_64</button>
+        <button type="button" class="btn btn-secondary platform-btn" data-platform="windows" style="padding:7px 12px; font-size:12px;">Windows (ZIP/MSI)</button>
+        <button type="button" class="btn btn-secondary platform-btn" data-platform="linux" style="padding:7px 12px; font-size:12px;">Linux (DEB/tar.gz)</button>
+      </div>
+      <p id="smart-download-sub" style="margin-top:10px; font-size:12.5px; opacity:.78;">Auto-matched to your device. All binaries are SHA-256 verified on GitHub Releases.</p>
     </header>
 
     <section class="reveal" style="margin-bottom: 42px;">
@@ -99,7 +108,7 @@
         <article class="card tilt-card">
           <span class="pill">05 · DeepSeek Harness</span>
           <h3>DeepSeek Harness CLI</h3>
-          <p>Fixed v1.3.1 installer with bundled Node.js (v26+) &amp; offline pnpm support for structured multi-step tasks across DeepSeek &amp; BYOK providers.</p>
+          <p>Fixed DeepSeek Harness installer with bundled Node.js, offline pnpm ENOEXEC fix, and arm64 + x86_64 Android device support.</p>
         </article>
         <article class="card tilt-card">
           <span class="pill pill-green">Built In-App · Zero Extra APKs</span>
@@ -138,7 +147,7 @@
         <article class="card tilt-card">
           <span class="pill">Available Now · GPL-3.0</span>
           <h3>Android (All Devices) · Windows · Linux</h3>
-          <p>Android ARM64, ARM64 Ubuntu Chroot, and x86_64 APKs with built-in Termux Linux, plus native Windows (ZIP/MSI + Bridge) &amp; Linux (DEB/tar.gz + Bridge) Desktop releases. <a href="https://github.com/ytcrystalbuisness24-spec/Openagent/releases/tag/v2.0.9-beta.1">Download v2.0.9-beta.1 →</a></p>
+          <p>Android ARM64, ARM64 Ubuntu Chroot, and x86_64 APKs with built-in Termux Linux, plus native Windows (ZIP/MSI + Bridge) &amp; Linux (DEB/tar.gz + Bridge) Desktop releases. <a href="https://github.com/ytcrystalbuisness24-spec/Openagent/releases/tag/v3.0.0-beta.1">Download v3.0.0-beta.1 →</a></p>
         </article>
       </div>
     </section>
@@ -146,7 +155,7 @@
 
   <footer>
     <div class="container footer-flex">
-      <div>© 2026 Hypron Technologies · Openagent v1.3.1</div>
+      <div>© 2026 Hypron Technologies · Openagent v3.0.0-beta.1</div>
       <div class="footer-links">
         <a href="./commands.html">Commands</a>
         <a href="./privacy.html">Privacy Policy</a>
