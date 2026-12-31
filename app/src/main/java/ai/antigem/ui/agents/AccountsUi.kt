@@ -18,11 +18,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SwitchAccount
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -285,6 +287,7 @@ private fun ProfileRow(
     onSignOut: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
     val entry = profile.entry
     val agy = entry.agent == AgentKind.AGY
     val colors = MaterialTheme.colorScheme
@@ -358,6 +361,20 @@ private fun ProfileRow(
                 }
                 if (agy && onSwitch != null) {
                     AccountAction(L.agents.agyAccountsUi.switch, Icons.Outlined.SwitchAccount, primary = entry.isReady, onClick = onSwitch)
+                }
+                val officialPortal = when (entry.agent) {
+                    AgentKind.AGY -> "Google AI Studio" to "https://aistudio.google.com/apikey"
+                    AgentKind.CODEX -> "OpenAI Sign Up" to "https://platform.openai.com"
+                    AgentKind.CLAUDE -> "Claude Console" to "https://console.anthropic.com"
+                    AgentKind.OPENCODE -> "OpenCode Sign Up" to "https://opencode.ai"
+                    AgentKind.DSH -> "DeepSeek Sign Up" to "https://platform.deepseek.com"
+                    else -> null
+                }
+                if (officialPortal != null) {
+                    val (portalLabel, portalUrl) = officialPortal
+                    AccountAction(portalLabel, Icons.AutoMirrored.Outlined.OpenInNew) {
+                        ai.antigem.data.local.OpenagentFreeCliCatalog.openUrlInAppBrowser(context, portalUrl)
+                    }
                 }
                 AccountAction(L.common.settings, Icons.Outlined.Settings) {
                     profile.onSettings()

@@ -147,6 +147,7 @@ private data class AccountTarget(val integ: OpenCodeAuth.Integration, val id: St
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OpenCodeProvidersPage(backend: OpenCodeChatBackend) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val talkBackOn = LocalTalkBackOn.current
     val models by backend.availableModels.collectAsState()
@@ -183,6 +184,17 @@ fun OpenCodeProvidersPage(backend: OpenCodeChatBackend) {
             RefreshIconButton(loading) { scope.launch { reload() } }
         }
         error?.let { Text(it, fontSize = 11.5.sp, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 4.dp)) }
+        OutlinedButton(
+            onClick = {
+                ai.antigem.data.local.OpenagentFreeCliCatalog.openUrlInAppBrowser(context, "https://opencode.ai")
+            },
+            shape = RoundedCornerShape(10.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        ) {
+            Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("Official OpenCode Account Sign Up / Console", fontSize = 12.sp)
+        }
 
         val connected = integrations.filter { it.connected }
         if (connected.isEmpty() && error == null && !loading) {

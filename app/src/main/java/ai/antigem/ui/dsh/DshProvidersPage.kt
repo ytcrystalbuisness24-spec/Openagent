@@ -310,6 +310,7 @@ private fun mergeFetched(m: DshCustomModel, f: DshFetchedModel) = m.copy(
  */
 @Composable
 fun DshProvidersPage(backend: ai.antigem.data.agent.dsh.DshChatBackend) {
+    val context = LocalContext.current
     val settings = backend.settings
     val scope = rememberCoroutineScope()
     val config by settings.config.collectAsState()
@@ -346,6 +347,17 @@ fun DshProvidersPage(backend: ai.antigem.data.agent.dsh.DshChatBackend) {
                     settings.refresh()
                     scope.launch { backend.refreshModels() }
                 }
+            }
+            OutlinedButton(
+                onClick = {
+                    ai.antigem.data.local.OpenagentFreeCliCatalog.openUrlInAppBrowser(context, "https://platform.deepseek.com")
+                },
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            ) {
+                Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Official DeepSeek Account Sign Up / API Key", fontSize = 12.sp)
             }
         }
         if (restartPending) ProvNote(L.dsh.providers.savedDeepseekHarnessRestartsWithIt, DshAccent)
@@ -945,6 +957,7 @@ private fun ProvEditor(
     backend: ai.antigem.data.agent.dsh.DshChatBackend,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
     val settings = backend.settings
     val scope = rememberCoroutineScope()
     val isNew = initial.id.isBlank()
