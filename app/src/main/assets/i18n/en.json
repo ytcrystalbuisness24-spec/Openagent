@@ -13919,7 +13919,11 @@
     "v4Studio.title": "v4 Autonomous Studio",
     "v4Studio.subtitle": "Swarm worktrees, self-healing APK builder, FTS5 memory, co-pilot & workflows",
     "cursor.title": "Cursor CLI",
-    "cursor.subtitle": "Official cursor-agent binary, OAuth login, API keys & Custom Providers"
+    "cursor.subtitle": "Official cursor-agent binary, OAuth login, API keys & Custom Providers",
+    "cursor.binaryTitle": "Official cursor-agent binary",
+    "cursor.binaryHint": "Install, update, OAuth login, and API key routing inside Termux Linux",
+    "cursor.apiKeyTitle": "Cursor API Key (CURSOR_API_KEY)",
+    "cursor.apiKeyHint": "Stored locally in Android Keystore and injected into PTY + Cursor chats"
   },
   "notes": {
     "settings.language.aiOff": "Segmented button: the agent picks its reply language",

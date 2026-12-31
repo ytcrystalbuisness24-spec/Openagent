@@ -45,6 +45,7 @@ import ai.antigem.data.agent.cursor.CursorChatBackend
 import ai.antigem.data.agent.cursor.CursorState
 import ai.antigem.data.local.Constants
 import ai.antigem.data.local.OpenagentKeyVault
+import ai.antigem.i18n.L
 import ai.antigem.ui.components.CursorAccent
 import ai.antigem.ui.settings.SettingsSection
 import ai.antigem.ui.settings.agents.AgentCard
@@ -77,8 +78,8 @@ fun CursorSettingsScreen(
 
         SearchableSetting(
             SettingsSection.CURSOR,
-            "Official cursor-agent binary",
-            hint = "Install, update, OAuth login, and API key routing inside Termux Linux"
+            L.cursor.binaryTitle,
+            hint = L.cursor.binaryHint
         ) {
             AgentCard {
                 Row(
@@ -184,8 +185,8 @@ fun CursorSettingsScreen(
 
         SearchableSetting(
             SettingsSection.CURSOR,
-            "Cursor API Key (CURSOR_API_KEY)",
-            hint = "Stored locally in Android Keystore and injected into PTY + Cursor chats"
+            L.cursor.apiKeyTitle,
+            hint = L.cursor.apiKeyHint
         ) {
             AgentCard {
                 Text("Cursor API Key & Custom Providers", fontWeight = FontWeight.SemiBold)
