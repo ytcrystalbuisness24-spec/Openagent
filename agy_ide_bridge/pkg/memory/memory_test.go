@@ -214,7 +214,7 @@ func TestContext(t *testing.T) {
 	if strings.Contains(res.Text, "secret-plan") {
 		t.Fatal("another project's memory leaked into the context")
 	}
-	if !strings.Contains(res.Text, "this project's is "+projectDir(project)+"/") || !strings.Contains(res.Text, tick+"antigem-memory") {
+	if !strings.Contains(res.Text, "this project's is "+projectDir(project)+"/") || !strings.Contains(res.Text, tick+"openagent-memory") {
 		t.Fatalf("history note or block rules missing:\n%s", res.Text)
 	}
 	if res := m.Context(ContextRequest{Project: project, History: false}); strings.Contains(res.Text, "### Past chats") {

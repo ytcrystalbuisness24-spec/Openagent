@@ -1,13 +1,22 @@
 package ai.antigem.ui.components
 
-/** Agent memory: the ```antigem-memory blocks agents write in their replies (the bridge saves them, the chat shows a chip). */
+/** Agent memory: the ```openagent-memory blocks agents write in their replies (the bridge saves them, the chat shows a chip). */
 object MemoryBlocks {
-    const val LANG = "antigem-memory"
+    const val LANG = "openagent-memory"
+    const val LEGACY_LANG = "antigem-memory"
 
-    private val block = Regex("(?m)^[ \\t]*```$LANG[^\\n]*\\n[\\s\\S]*?^[ \\t]*```[ \\t]*$\\n?")
+    fun matchesLang(lang: String): Boolean =
+        lang.equals(LANG, ignoreCase = true) || lang.equals(LEGACY_LANG, ignoreCase = true)
+
+    fun containsBlockLang(text: String): Boolean =
+        text.contains(LANG, ignoreCase = true) || text.contains(LEGACY_LANG, ignoreCase = true)
+
+    private val block = Regex("(?m)^[ \\t]*```(?:$LANG|$LEGACY_LANG)[^\\n]*\\n[\\s\\S]*?^[ \\t]*```[ \\t]*$\\n?")
 
     /** A reply without its memory blocks. */
-    fun strip(text: String): String = if (!text.contains(LANG)) text else block.replace(text, "").replace(Regex("\\n{3,}"), "\n\n")
+    fun strip(text: String): String =
+        if (!text.contains(LANG) && !text.contains(LEGACY_LANG)) text
+        else block.replace(text, "").replace(Regex("\\n{3,}"), "\n\n")
 
     data class Info(
         val file: String,

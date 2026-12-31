@@ -4,18 +4,21 @@ import ai.antigem.domain.model.ChatAttachment
 
 /** Pure text helpers shared by PromptExpansion, AttachedFiles and portable agent backends. */
 internal object PromptText {
-    private const val TAG = "antigem-expansion"
-    private val BLOCK = Regex("<$TAG command=\"([^\"]*)\">[\\s\\S]*?</$TAG>")
+    private const val TAG = "openagent-expansion"
+    private const val LEGACY_TAG = "antigem-expansion"
+    private val BLOCK = Regex("<(?:$TAG|$LEGACY_TAG) command=\"([^\"]*)\">[\\s\\S]*?</(?:$TAG|$LEGACY_TAG)>")
     private val ATTACHED_FILES = Regex("<attached-files>[\\s\\S]*?</attached-files>")
 
     fun collapse(text: String): String =
-        if (!text.contains("<$TAG ")) text else BLOCK.replace(text) { unescape(it.groupValues[1]) }
+        if (!text.contains("<$TAG ") && !text.contains("<$LEGACY_TAG ")) text
+        else BLOCK.replace(text) { unescape(it.groupValues[1]) }
 
     fun cleanTitle(title: String): String {
-        if (!title.contains("<$TAG") && !title.contains("<attached-files>")) return title
+        if (!title.contains("<$TAG") && !title.contains("<$LEGACY_TAG") && !title.contains("<attached-files>")) return title
         return collapse(title)
             .replace(ATTACHED_FILES, "")
             .substringBefore("<$TAG")
+            .substringBefore("<$LEGACY_TAG")
             .substringBefore("<attached-files>")
             .trim()
     }

@@ -21,7 +21,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 )
 
@@ -955,13 +954,11 @@ func runBuiltinCommand(cmd string, args []string, home string, stdin io.Reader, 
 		fmt.Fprintf(stdout, "%d KiB\t%s\n", (total+1023)/1024, root)
 		return 0
 	case "df":
-		var st syscall.Statfs_t
-		if err := syscall.Statfs(home, &st); err != nil {
+		totalMB, availMB, err := diskSpaceMB(home)
+		if err != nil {
 			fmt.Fprintf(stderr, "df: %v\n", err)
 			return 1
 		}
-		totalMB := (st.Blocks * uint64(st.Bsize)) / (1024 * 1024)
-		availMB := (st.Bavail * uint64(st.Bsize)) / (1024 * 1024)
 		fmt.Fprintf(stdout, "Filesystem      Size(MB)  Avail(MB) Mounted on\n")
 		fmt.Fprintf(stdout, "openagent-fs    %8d  %9d %s\n", totalMB, availMB, home)
 		return 0

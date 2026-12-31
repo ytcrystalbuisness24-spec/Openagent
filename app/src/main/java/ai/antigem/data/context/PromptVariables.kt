@@ -151,7 +151,9 @@ internal object PromptVariables {
                         else -> source?.value
                     }
                 }
-                val value = resolved[name]?.replace("</antigem-expansion>", "</antigem-expansion\u2060>")
+                val value = resolved[name]
+                    ?.replace("</openagent-expansion>", "</openagent-expansion\u2060>")
+                    ?.replace("</antigem-expansion>", "</antigem-expansion\u2060>")
                 if (value == null || inserted + value.length > MAX_INSERTED_CHARS) {
                     incomplete = true
                     continue

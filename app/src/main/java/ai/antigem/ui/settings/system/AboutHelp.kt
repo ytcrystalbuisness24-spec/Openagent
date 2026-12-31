@@ -220,8 +220,7 @@ internal fun AppInformation() {
                 "-x86_64" -> "x86_64 (Tablets / Chromebooks)"
                 else -> "Standard ARM64 (${BuildConfig.TARGET_ABI})"
             }
-            SettingsDetailRow("APK Variant", variantLabel,
-                Modifier.searchableSetting(SettingsSection.ABOUT, "APK Variant", keywords = "apk variant chroot x86_64 arm64"))
+            SettingsDetailRow("APK Variant", variantLabel)
         }
         ConnectionCard {
             Row(

@@ -611,7 +611,7 @@ func run(options devicelink.Options, args []string) int {
 	// Project checkpoints: a hidden copy of the project before each chat message (any agent), restore with preview
 	mux.Handle("/api/checkpoints/", checkpoint.NewManager(cfg.HomeDir))
 
-	// Agent memory: memory files and chat history the agents read (~/.antigem/memory), shared by every agent
+	// Agent memory: memory files and chat history the agents read (~/.openagent/memory), shared by every agent
 	mux.Handle("/api/memory/", memory.NewManager(cfg.HomeDir))
 
 	// Custom Openagent plugins on disk: list, install (ZIP or GitHub repository), update, remove, export

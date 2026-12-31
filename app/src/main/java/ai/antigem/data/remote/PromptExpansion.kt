@@ -5,14 +5,15 @@ import ai.antigem.ui.browser.BrowserExtensionManager
 
 /**
  * Turns `/plu:<plugin>[:<skill>]` and custom slash commands into instructions for the model when a message is sent.
- * Each expansion is wrapped in an `<antigem-expansion command="…">` block; [collapse] puts the command back for
+ * Each expansion is wrapped in an `<openagent-expansion command="…">` block; [collapse] puts the command back for
  * display, so the chat shows what the user typed even after the history is reloaded from the backend.
  */
 object PromptExpansion {
-    private const val TAG = "antigem-expansion"
+    private const val TAG = "openagent-expansion"
+    private const val LEGACY_TAG = "antigem-expansion"
     // `/plu:<plugin>:` with no skill after the colon (left by the picker) counts as `/plu:<plugin>`
     private val TOKEN = Regex("(?<=^|\\s)/(plu:[A-Za-z0-9_-]+(?::[A-Za-z0-9._-]*)?|[A-Za-z0-9][A-Za-z0-9_-]{0,47})(?=\\s|$)")
-    private val BLOCK = Regex("<$TAG command=\"([^\"]*)\">[\\s\\S]*?</$TAG>")
+    private val BLOCK = Regex("<(?:$TAG|$LEGACY_TAG) command=\"([^\"]*)\">[\\s\\S]*?</(?:$TAG|$LEGACY_TAG)>")
 
     /** The rest is the user's question, including any examples of other slash commands. */
     internal fun withGuide(text: String, guide: String): String {
@@ -95,8 +96,12 @@ object PromptExpansion {
 
     /** Rewrite only the app's leading hidden instructions, leaving typed text and other expansions intact. */
     internal fun replaceInHiddenPrefix(text: String, from: String, to: String): String {
-        if (!text.startsWith("<$TAG command=\"\">")) return text
-        val end = text.indexOf("</$TAG>")
+        val close = when {
+            text.startsWith("<$TAG command=\"\">") -> "</$TAG>"
+            text.startsWith("<$LEGACY_TAG command=\"\">") -> "</$LEGACY_TAG>"
+            else -> return text
+        }
+        val end = text.indexOf(close)
         if (end < 0) return text
         return text.substring(0, end).replace(from, to) + text.substring(end)
     }

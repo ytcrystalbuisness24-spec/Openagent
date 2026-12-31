@@ -112,7 +112,7 @@ type state struct {
 
 // Manager serves /api/memory/.
 type Manager struct {
-	root      string // ~/.antigem/memory
+	root      string // ~/.openagent/memory
 	statePath string // ~/.antigem_bridge/memory/state.json
 
 	mu           sync.Mutex
@@ -125,10 +125,26 @@ type Manager struct {
 }
 
 func NewManager(homeDir string) *Manager {
+	root := filepath.Join(homeDir, ".openagent", "memory")
+	migrateLegacyMemoryDir(filepath.Join(homeDir, ".antigem", "memory"), root)
 	return &Manager{
-		root:      filepath.Join(homeDir, ".antigem", "memory"),
+		root:      root,
 		statePath: filepath.Join(homeDir, ".antigem_bridge", "memory", "state.json"),
 	}
+}
+
+func migrateLegacyMemoryDir(oldRoot, newRoot string) {
+	if _, err := os.Stat(newRoot); err == nil {
+		return
+	}
+	info, err := os.Stat(oldRoot)
+	if err != nil || !info.IsDir() {
+		return
+	}
+	if err := os.MkdirAll(filepath.Dir(newRoot), 0o700); err != nil {
+		return
+	}
+	_ = os.Rename(oldRoot, newRoot)
 }
 
 // Root is the memory folder the agents read.

@@ -1943,6 +1943,7 @@ class OpenCodeChatBackend(
                     // files the app copied for the chat (OpenCode's `*` also matches across folders; last match wins)
                     rule("external_directory", "allow", "*/.antigem/uploads/*"),
                     // Agent memory: memory files and past chats it reads when the app tells it about them
+                    rule("external_directory", "allow", "*/.openagent/memory/*"),
                     rule("external_directory", "allow", "*/.antigem/memory/*")
                 ))
                 else -> null

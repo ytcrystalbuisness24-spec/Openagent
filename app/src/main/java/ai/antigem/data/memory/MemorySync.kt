@@ -223,7 +223,7 @@ object MemorySync {
             pages += turns
             val reply = StringBuilder()
             fun flush() {
-                if (reply.isNotEmpty() && (!blocksOnly || reply.contains("antigem-memory", ignoreCase = true))) {
+                if (reply.isNotEmpty() && (!blocksOnly || ai.antigem.ui.components.MemoryBlocks.containsBlockLang(reply))) {
                     visibleReply(reply.toString(), blocksOnly).takeIf { it.isNotBlank() }?.let { turns.append(Turn("assistant", it)) }
                 }
                 reply.clear()
@@ -261,7 +261,7 @@ object MemorySync {
         val out = mutableListOf<Turn>()
         for (m in messages) {
             if (m.isStreaming) continue
-            if (blocksOnly && (m.role != MessageRole.ASSISTANT || !m.content.contains("antigem-memory", ignoreCase = true))) continue
+            if (blocksOnly && (m.role != MessageRole.ASSISTANT || !ai.antigem.ui.components.MemoryBlocks.containsBlockLang(m.content))) continue
             val turn = when (m.role) {
                 MessageRole.USER -> userText(m.content).takeIf { it.isNotBlank() }?.let { Turn("user", it, id = m.id) }
                 MessageRole.ASSISTANT -> visibleReply(m.content, blocksOnly).takeIf { it.isNotBlank() }?.let { Turn("assistant", it) }
@@ -298,7 +298,7 @@ object MemorySync {
                         marker = ch
                         width = n
                         val language = info.takeWhile { !it.isWhitespace() }
-                        start = if (language.equals("antigem-memory", ignoreCase = true)) offset else -1
+                        start = if (ai.antigem.ui.components.MemoryBlocks.matchesLang(language)) offset else -1
                     }
                 } else if (width > 0 && ch == marker && n >= width && trimmed.substring(n).isBlank()) {
                     if (start >= 0) {

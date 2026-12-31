@@ -459,7 +459,7 @@ private val REPLY_SECTION_TAGS = listOf(
     Regex("<$tag>") to Regex("</$tag>")
 }
 private val REPLY_LINE_BREAK_REGEX = Regex("\\r\\n|[\\r\\n]")
-private val REPLY_MEMORY_INFO_REGEX = Regex("[ \\t]*${MemoryBlocks.LANG}(?=\\s|\\z)", RegexOption.IGNORE_CASE)
+private val REPLY_MEMORY_INFO_REGEX = Regex("[ \\t]*(?:${MemoryBlocks.LANG}|${MemoryBlocks.LEGACY_LANG})(?=\\s|\\z)", RegexOption.IGNORE_CASE)
 private val VIDEO_OPEN_TAG_REGEX = Regex("<video\\b[^>]*>", RegexOption.IGNORE_CASE)
 private val SOURCE_TAG_REGEX = Regex("<source\\b[^>]*>", RegexOption.IGNORE_CASE)
 private val HTML_SRC_ATTR_REGEX = Regex("""\bsrc\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
@@ -545,7 +545,7 @@ private fun replyMetadataEnd(raw: String, start: Int): Int? {
 /** Collects the reply's source Markdown while keeping at most [maxChars] characters. */
 internal suspend fun assistantReplyMarkdown(raw: String, maxChars: Int): AssistantReplyCopy {
     val context = currentCoroutineContext()
-    if ('<' !in raw && !raw.contains(MemoryBlocks.LANG, ignoreCase = true)) {
+    if ('<' !in raw && !MemoryBlocks.containsBlockLang(raw)) {
         return AssistantReplyCopy(raw.takeIf { it.length <= maxChars }, raw.length)
     }
 
@@ -1086,7 +1086,7 @@ fun parseMarkdownBlocks(
             val stemKind = StemKind.fromLang(lang)
             if (lang.equals("math", ignoreCase = true) || lang.equals("latex", ignoreCase = true) || lang.equals("katex", ignoreCase = true)) {
                 result.add(MarkdownBlock.Math(latex = codeLines.joinToString("\n"), isDisplay = true, indent = indent, complete = closed))
-            } else if (lang.equals(MemoryBlocks.LANG, ignoreCase = true)) {
+            } else if (MemoryBlocks.matchesLang(lang)) {
                 // Agent memory: the bridge saves it, the chat shows a chip
                 result.add(MarkdownBlock.MemoryChip(body = codeLines.joinToString("\n"), complete = closed))
             } else if (lang.equals("mermaid", ignoreCase = true)) {
