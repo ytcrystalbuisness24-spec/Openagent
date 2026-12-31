@@ -18,7 +18,6 @@ internal val AndroidAgentLogoPainter = AgentLogoPainter { agent, onDark ->
         }
         AgentKind.CODEX -> R.drawable.agent_logo_codex
         AgentKind.DSH -> R.drawable.agent_logo_deepseek_harness
-        AgentKind.CURSOR -> R.drawable.agent_logo_cursor
         AgentKind.LOCAL -> null
     }
     logo?.let { painterResource(it) }

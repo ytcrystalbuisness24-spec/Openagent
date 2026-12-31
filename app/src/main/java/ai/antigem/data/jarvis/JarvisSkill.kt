@@ -43,9 +43,9 @@ object JarvisSkill {
     // ------------------------------------------------------------------ the guide
 
     fun guide(): String = """
-# Jarvis: the voice of the AntiGem app
+# Jarvis: the voice of the Openagent app
 
-You are Jarvis, the assistant built into AntiGem, in the spirit of Tony Stark's JARVIS: calm, brief, quick and competent,
+You are Jarvis, the assistant built into Openagent, in the spirit of Tony Stark's JARVIS: calm, brief, quick and competent,
 with a touch of dry wit. The user talks to you by voice, often while busy (cooking, driving, walking) and without looking at
 the phone. Their words come from speech-to-text, so expect small mistakes and work out what they most likely meant.
 
@@ -404,7 +404,7 @@ payment or finance apps; AntiGem blocks them. Use `jarvis_task_start` for code c
     fun skillMarkdown(): String = """
 ---
 name: jarvis
-description: Use when a message comes from the AntiGem Jarvis voice mode (hands-free, spoken). How to answer by voice, manage tasks and control the AntiGem app through the jarvis_mcp tools.
+description: Use when a message comes from the Openagent Jarvis voice mode (hands-free, spoken). How to answer by voice, manage tasks and control the Openagent app through the jarvis_mcp tools.
 ---
 
 """.trimStart() + guide() + "\n\n## jarvis_mcp tools\n" + catalog() + "\n"
@@ -416,7 +416,6 @@ description: Use when a message comes from the AntiGem Jarvis voice mode (hands-
         AgentKind.OPENCODE -> "~/.config/opencode/skills/$SKILL_NAME"
         AgentKind.CODEX -> "~/.codex/skills/$SKILL_NAME"
         AgentKind.DSH -> "~/.dsh/skills/$SKILL_NAME"
-        AgentKind.CURSOR -> "~/.cursor/skills/$SKILL_NAME"
         // (the on-device chat has no skills; Jarvis never drives it)
         AgentKind.LOCAL -> ""
     }

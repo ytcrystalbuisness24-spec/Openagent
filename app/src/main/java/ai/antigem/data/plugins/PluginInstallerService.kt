@@ -38,7 +38,6 @@ object PluginInstallerService {
         val openCodeCfg = File(home, ".config/opencode/opencode.json").takeIf { it.isFile }?.readText().orEmpty()
         val dshPatch = File(home, ".config/dsh/cordis.patch.yml").takeIf { it.isFile }?.readText().orEmpty()
         val dshInstalledFile = File(home, ".config/dsh/installed_plugins.txt").takeIf { it.isFile }?.readText().orEmpty()
-        val cursorSkills = File(home, ".cursor/skills").list()?.toSet().orEmpty()
         val openagentMarkerFile = File(home, ".openagent_installed_plugins").takeIf { it.isFile }?.readLines()?.toSet().orEmpty()
 
         val detected = buildSet {
@@ -53,7 +52,6 @@ object PluginInstallerService {
                     MarketplaceAgent.AGY in item.agents && (slug in agySkills || slug in agyPlugins || specSlug in agySkills || specSlug in agyPlugins) -> true
                     MarketplaceAgent.OPENCODE in item.agents && (slug in openCodeSkills || openCodeCfg.contains(item.name, ignoreCase = true)) -> true
                     MarketplaceAgent.DSH in item.agents && (dshPatch.contains(item.installSpec, ignoreCase = true) || dshInstalledFile.contains(item.installSpec, ignoreCase = true)) -> true
-                    MarketplaceAgent.CURSOR in item.agents && (slug in cursorSkills || specSlug in cursorSkills) -> true
                     else -> false
                 }
                 if (hit) add(item.id)
@@ -81,7 +79,6 @@ object PluginInstallerService {
                     MarketplaceAgent.AGY -> installAgyPlugin(app, home, entry, logs)
                     MarketplaceAgent.OPENCODE -> installOpenCodePlugin(app, home, entry, logs)
                     MarketplaceAgent.DSH -> installDshPlugin(app, home, entry, logs)
-                    MarketplaceAgent.CURSOR -> installCursorSkill(app, home, entry, logs)
                 }
             }
 
@@ -146,7 +143,6 @@ object PluginInstallerService {
                 ?: "Target: ~/.config/opencode/skills/ & opencode.json\nRepo: ${entry.repoUrl}"
             MarketplaceAgent.DSH -> File(home, ".config/dsh/cordis.patch.yml").takeIf { it.isFile }?.readText()?.take(1500)
                 ?: "dsh plugin add ${entry.installSpec}"
-            MarketplaceAgent.CURSOR -> "Cursor Targets: ~/.cursor/skills/ & ~/.cursor/mcp.json\nRepo: ${entry.repoUrl}"
             null -> entry.repoUrl
         }
     }
@@ -252,18 +248,6 @@ object PluginInstallerService {
             } else if (res.exitCode != 0) {
                 error(res.output.ifBlank { "agy exited ${res.exitCode}" })
             }
-        }
-    }
-
-    private suspend fun installCursorSkill(context: Context, home: File, entry: UnifiedPluginEntry, logs: StringBuilder) {
-        val safeSlug = entry.name.lowercase().replace(Regex("[^a-z0-9._-]"), "-")
-        val skillDir = File(home, ".cursor/skills/$safeSlug")
-        if (entry.repoUrl.contains("github.com")) {
-            cloneGitHubRepo(context, entry.repoUrl, skillDir, logs)
-        } else {
-            skillDir.mkdirs()
-            File(skillDir, "SKILL.md").writeText("---\nname: ${entry.name}\ndescription: ${entry.description}\n---\n\n# ${entry.name}\n")
-            logs.appendLine("Registered Cursor skill in ${skillDir.absolutePath}")
         }
     }
 

@@ -88,11 +88,9 @@ class OpenagentV110Test {
         assertNotNull(AntiGemGuide.question("/antigem help"))
     }
 
-    @Test fun cursorCliIntegrationAndCustomProvidersAreConfigured() {
-        assertTrue(ai.antigem.domain.model.AgentKind.entries.contains(ai.antigem.domain.model.AgentKind.CURSOR))
-        assertTrue(ai.antigem.data.local.OpenagentKeyVault.SUPPORTED_KEYS.any { it.first == "CURSOR_API_KEY" })
-        assertTrue("cursor" in ai.antigem.data.local.OpenagentCustomProviders.DEFAULT_ALL_CLI_TARGETS)
-        assertTrue(MarketplaceAgent.entries.contains(MarketplaceAgent.CURSOR))
+    @Test fun customProvidersAndPrivacyConstantsAreConfigured() {
+        assertTrue(ai.antigem.data.local.OpenagentKeyVault.SUPPORTED_KEYS.any { it.first == "OPENAGENT_UNIVERSAL_API_KEY" })
+        assertTrue("codex" in ai.antigem.data.local.OpenagentCustomProviders.DEFAULT_ALL_CLI_TARGETS)
         assertEquals(
             "https://website-eight-lilac-65.vercel.app/privacy",
             ai.antigem.data.local.Constants.PRIVACY_POLICY_URL

@@ -665,7 +665,7 @@ func linkRipgrep(dir, rg string) error {
 	manifest, _ := json.MarshalIndent(map[string]string{
 		"name":        "@vscode/" + name,
 		"version":     version,
-		"description": "Termux's ripgrep for DeepSeek Harness (written by AntiGem's bridge)",
+		"description": "Termux's ripgrep for DeepSeek Harness (written by Openagent's bridge)",
 	}, "", "  ")
 	if err := os.WriteFile(filepath.Join(pkgDir, "package.json"), append(manifest, '\n'), 0o644); err != nil {
 		return err

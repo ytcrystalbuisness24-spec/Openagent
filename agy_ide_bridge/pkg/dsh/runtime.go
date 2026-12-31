@@ -186,7 +186,7 @@ func piAiRoutes(cfg Config) map[string]interface{} {
 // profilePatch is the --patch layer over dsh's sdk profile (YAML; the values are JSON, which YAML reads as is).
 func (m *Manager) profilePatch(cfg Config) string {
 	var b strings.Builder
-	b.WriteString("# Written by AntiGem's bridge on every dsh start (edits are overwritten).\n\n")
+	b.WriteString("# Written by Openagent's bridge on every dsh start (edits are overwritten).\n\n")
 	if cfg.modelTitles() {
 		// the sdk profile turns model-written titles off (the SDK shows none); the app shows them
 		b.WriteString("- id: session-title-llm\n  disabled: false\n\n")
@@ -226,7 +226,7 @@ func jsonText(v interface{}) string {
 }
 
 // launcherMarker is in every `dsh` launcher the bridge writes: a ~/.local/bin/dsh without it belongs to the user.
-const launcherMarker = "# DeepSeek Harness launcher written by AntiGem's bridge"
+const launcherMarker = "# DeepSeek Harness launcher written by Openagent's bridge"
 
 func (m *Manager) launcherPath() string { return filepath.Join(m.HomeDir, ".local", "bin", "dsh") }
 
@@ -503,7 +503,7 @@ export function apply(ctx, config) {
     const killed = [];
     for (const job of runningJobs(sessionId)) {
       if (ids && !ids.includes(job.id)) continue;
-      try { jobs.kill(job.id, sessionId, "stopped from AntiGem"); killed.push(job.id); } catch {}
+      try { jobs.kill(job.id, sessionId, "stopped from Openagent"); killed.push(job.id); } catch {}
     }
     return killed;
   };
@@ -623,7 +623,7 @@ export function apply(ctx, config) {
     killJob: ({ sessionId, jobId }) => {
       const jobs = service("jobs");
       if (!jobs) throw new Error("dsh has no jobs service");
-      jobs.kill(jobId, sessionId, "stopped from AntiGem");
+      jobs.kill(jobId, sessionId, "stopped from Openagent");
       return { ok: true };
     },
     setModel: ({ sessionId, provider, model, reasoningEffort }) => {

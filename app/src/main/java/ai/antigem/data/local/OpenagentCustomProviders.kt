@@ -123,7 +123,6 @@ object OpenagentCustomProviders {
         "claude",
         "opencode",
         "deepseek",
-        "cursor",
         "kilo"
     )
 
@@ -375,11 +374,6 @@ object OpenagentCustomProviders {
                 }
                 if ("antigravity" in targets && p.type == CustomProviderType.GOOGLE_COMPAT) {
                     setIfUnset("GEMINI_API_KEY", key)
-                }
-                if ("cursor" in targets && p.type != CustomProviderType.ANTHROPIC_COMPAT && p.type != CustomProviderType.GOOGLE_COMPAT) {
-                    setIfUnset("OPENAI_API_KEY", key)
-                    setIfUnset("OPENAI_BASE_URL", p.baseUrl)
-                    setIfUnset("CURSOR_API_KEY", key)
                 }
                 if ("kilo" in targets && p.type != CustomProviderType.ANTHROPIC_COMPAT) {
                     setIfUnset("OPENAI_API_KEY", key)

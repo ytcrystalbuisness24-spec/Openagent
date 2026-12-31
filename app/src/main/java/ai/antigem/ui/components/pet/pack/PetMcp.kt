@@ -32,11 +32,11 @@ import kotlin.math.roundToInt
  */
 object PetMcp {
 
-    const val INSTRUCTIONS = "Controls AntiGem's floating pet and makes picture pets (pet packs). Call pet_format once before making a pet: it " +
+    const val INSTRUCTIONS = "Controls Openagent's floating pet and makes picture pets (pet packs). Call pet_format once before making a pet: it " +
         "explains the states, reactions, moves and the ways to give pictures. pet_create builds a pack from pixel-art text grids, SVG, " +
         "PNG frames, a sprite sheet, a GIF or an APNG; read its coverage and warnings, look at the picture it returns (or pet_preview), fix " +
         "with pet_update, and show states live with pet_play. pet_import takes dsh-Go pet zips and Codex pets. Paths are absolute paths on this " +
-        "phone (AntiGem's home folder is readable), https links or data: URIs. Ask the user before pet_delete."
+        "phone (Openagent's home folder is readable), https links or data: URIs. Ask the user before pet_delete."
 
     private fun prop(type: String, description: String, enum: List<String>? = null) = JSONObject().apply {
         put("type", type); put("description", description)

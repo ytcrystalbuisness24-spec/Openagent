@@ -8,8 +8,7 @@ enum class MarketplaceAgent(val cliKey: String, val label: String) {
     CLAUDE("claude", "Claude Code"),
     AGY("agy", "Antigravity"),
     OPENCODE("opencode", "OpenCode"),
-    DSH("dsh", "DeepSeek"),
-    CURSOR("cursor", "Cursor CLI")
+    DSH("dsh", "DeepSeek")
 }
 
 @Serializable

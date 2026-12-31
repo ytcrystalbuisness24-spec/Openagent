@@ -278,7 +278,7 @@ func termEnv() []string {
 		}
 		env = append(env, kv)
 	}
-	return append(env, "TERM=xterm-256color", "COLORTERM=truecolor", "TERM_PROGRAM=AntiGem")
+	return append(env, "TERM=xterm-256color", "COLORTERM=truecolor", "TERM_PROGRAM=Openagent")
 }
 
 func homeDir() string {

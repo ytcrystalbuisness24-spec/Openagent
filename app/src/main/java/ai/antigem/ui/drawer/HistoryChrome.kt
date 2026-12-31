@@ -129,7 +129,7 @@ internal fun HistoryHeader(state: LazyListState, onNewChat: () -> Unit) {
             modifier = Modifier.padding(end = 8.dp)
         ) {
             Text(
-                text = "v1.0.0",
+                text = ai.antigem.data.local.OpenagentFreeCliCatalog.DISPLAY_VERSION,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,

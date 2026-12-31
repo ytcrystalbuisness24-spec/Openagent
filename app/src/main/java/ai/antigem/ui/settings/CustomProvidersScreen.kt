@@ -65,7 +65,6 @@ private val CLI_TARGETS = listOf(
     "codex" to "Codex",
     "claude" to "Claude Code",
     "deepseek" to "DeepSeek",
-    "cursor" to "Cursor CLI",
     "kilo" to "Kilo Code",
     "antigravity" to "Antigravity"
 )

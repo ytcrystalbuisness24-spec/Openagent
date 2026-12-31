@@ -883,19 +883,7 @@ fun ChatScreen(
             installing = linuxUnpacking || dshCliJob?.running == true
         )
     } else null
-    val cursorState by viewModel.cursorBackend.state.collectAsState()
-    val cursorVersion by viewModel.cursorBackend.installedVersion.collectAsState()
-    val cursorInstalling by viewModel.cursorBackend.isInstalling.collectAsState()
-    val cursorEntry = if (ai.antigem.domain.model.AgentKind.CURSOR in enabledAgents) {
-        ai.antigem.ui.agents.cursorStatusEntry(
-            state = cursorState,
-            version = cursorVersion,
-            installing = linuxUnpacking || cursorInstalling,
-            onSetup = { navigation.settings(SettingsLaunch(SettingsSection.CURSOR)) },
-            onRetry = { viewModel.cursorBackend.retryConnections() }
-        )
-    } else null
-    val agentEntries = listOfNotNull(agyEntry, claudeEntry, openCodeEntry, codexEntry, dshEntry, cursorEntry)
+    val agentEntries = listOfNotNull(agyEntry, claudeEntry, openCodeEntry, codexEntry, dshEntry)
 
     // Codex's "/" commands that open a screen of the app instead of going to Codex
     val handleCodexCommand: (ai.antigem.data.agent.codex.CodexChatBackend.AppCommand) -> Unit = { cmd ->
@@ -1557,12 +1545,6 @@ fun ChatScreen(
             },
             family = ai.antigem.domain.model.ModelFamily.OTHER
         )
-    } else if (currentConv?.agent == ai.antigem.domain.model.AgentKind.CURSOR) {
-        enabledModels.find { it.id == selectedModelId } ?: AiModel(
-            id = selectedModelId.ifBlank { "auto" },
-            displayName = selectedModelId.ifBlank { "Auto (Cursor)" },
-            family = ai.antigem.domain.model.ModelFamily.CLAUDE
-        )
     } else if (customAgy && enabledModels.isEmpty()) {
         AiModel("", if (isRefreshingModels || agyProvider.busy) L.chat.screen.loadingModels else L.chat.screen.modelsUnavailable)
     } else AiModel.findInList(enabledModels, selectedModelId, preferredModelName)
@@ -1972,7 +1954,7 @@ fun ChatScreen(
             },
             // the sidebar stays open: the picker floats over it so the new look shows on the sidebar and the chat
             onOpenThemes = { showThemePanel = !showThemePanel },
-            pcButton = if (pcConnectEnabled) ({ ai.antigem.ui.pc.PcDrawerButton(onClick = { showPcSheet = true }) }) else null,
+            pcButton = { ai.antigem.ui.pc.PcDrawerButton(onClick = { showPcSheet = true }) },
             agyEnabled =ai.antigem.domain.model.AgentKind.AGY in enabledAgents,
             onOpenAccounts = if (agentEntries.isEmpty()) null else ({ showAccountsDialog = true }),
             claudeActions = chatDrawerActions
@@ -2546,34 +2528,7 @@ fun ChatScreen(
     }
 
     val btwState by ai.antigem.features.btw.BtwSideQuestionManager.state.collectAsState()
-    val localBridgeState by ai.antigem.data.pc.LocalDeviceBridge.state.collectAsState()
     val chatFooter: @Composable ColumnScope.() -> Unit = {
-        if (localBridgeState.remoteSessionActive) {
-            Surface(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 3.dp),
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.9f)
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "Remote Session Active (${localBridgeState.remoteTransport})",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.weight(1f)
-                    )
-                    TextButton(
-                        onClick = { ai.antigem.data.pc.LocalDeviceBridge.killRemoteSessions() },
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                    ) {
-                        Text("Kill Session", fontSize = 11.5.sp, color = MaterialTheme.colorScheme.error)
-                    }
-                }
-            }
-        }
         if (btwState.visible) {
             Surface(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),

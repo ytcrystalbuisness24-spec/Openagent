@@ -104,11 +104,6 @@ private val AGENT_OPTIONS get() = listOf(
         L.agents.setupUi.deepseeksCodingAgentAnyProviderOr
     ),
     AgentOption(
-        AgentKind.CURSOR,
-        "Cursor CLI",
-        "Official Cursor agent (cursor-agent) with Cursor login or Custom Providers"
-    ),
-    AgentOption(
         AgentKind.LOCAL,
         L.common.onDevice,
         L.agents.setupUi.chatWithAModelThatRuns
@@ -163,7 +158,6 @@ fun AgentSelector(
                 AgentKind.OPENCODE -> Modifier.searchableSetting(SettingsSection.AGENT_SELECTION, L.drawer.chatHistoryDrawer.opencode, keywords = "enable disable")
                 AgentKind.CODEX -> Modifier.searchableSetting(SettingsSection.AGENT_SELECTION, L.common.codex, keywords = "enable disable")
                 AgentKind.DSH -> Modifier.searchableSetting(SettingsSection.AGENT_SELECTION, L.common.deepseekHarness, keywords = "enable disable")
-                AgentKind.CURSOR -> Modifier.searchableSetting(SettingsSection.AGENT_SELECTION, L.cursor.title, keywords = "enable disable cursor")
                 AgentKind.LOCAL -> Modifier.searchableSetting(SettingsSection.AGENT_SELECTION, L.common.onDevice, keywords = "enable disable")
             }
             val isOn = option.agent in selected

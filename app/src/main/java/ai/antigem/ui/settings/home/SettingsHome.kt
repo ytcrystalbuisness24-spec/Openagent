@@ -75,7 +75,6 @@ internal fun SettingsHome(access: SettingsAvailability, open: (SettingsSection) 
         row(CONNECT_PC, Icons.Outlined.Computer, blue),
         row(CONNECTIONS, icons.Connections, blue),
         row(DEVICE_TOOLS, icons.Device, green),
-        row(PLUGIN_HUB, Icons.Outlined.Extension, orange),
         row(EXTENSIONS, icons.Extensions, orange)
     )
     val app = buildList {

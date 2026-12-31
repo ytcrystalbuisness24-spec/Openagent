@@ -25,13 +25,12 @@ class OpenagentFreeQuotaTest {
         assertEquals(PetKind.JERRY, PetKind.of("spark"))
         assertEquals(PetKind.POM, PetKind.of("nova"))
         assertEquals(listOf("Orbit", "Spark", "Nova"), PetKind.drawn.map { it.displayName })
-        assertEquals(6, OpenagentFreeCliCatalog.PRIMARY_CLIS.size)
-        assertTrue(OpenagentFreeCliCatalog.PRIMARY_CLIS.any { it.id == "cursor" })
+        assertEquals(5, OpenagentFreeCliCatalog.PRIMARY_CLIS.size)
     }
 
     @Test
     fun catalogMetadataAndLinuxBootstrapMatchSpec() {
-        assertEquals("v1.3.0", OpenagentFreeCliCatalog.DISPLAY_VERSION)
+        assertEquals("v1.3.1", OpenagentFreeCliCatalog.DISPLAY_VERSION)
         assertEquals(Constants.PRIVACY_POLICY_URL, OpenagentFreeCliCatalog.PRIVACY_URL)
         assertEquals(Constants.TERMS_URL, OpenagentFreeCliCatalog.TERMS_URL)
         assertEquals("hyprontech.pvt.ltd@gmail.com", OpenagentFreeCliCatalog.SUPPORT_EMAIL)

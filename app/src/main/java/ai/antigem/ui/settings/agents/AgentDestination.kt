@@ -90,11 +90,6 @@ internal fun AgentDestination(
             OPENCODE_PAGE -> OpenCodeSettingsScreen(vm.openCodeBackend, (route as SettingsRoute.OpenCode).page, rea, groups)
             CODEX_PAGE -> CodexSettingsScreen(vm.codexBackend, (route as SettingsRoute.Codex).page, rea, groups)
             DSH_PAGE -> DshSettingsScreen(vm.dshBackend, (route as SettingsRoute.Dsh).page, rea, groups)
-            CURSOR -> ai.antigem.ui.cursor.CursorSettingsScreen(
-                backend = vm.cursorBackend,
-                onOpenCustomProviders = { nav.open(SettingsRoute.of(CUSTOM_PROVIDERS)) },
-                onOpenPluginHub = { nav.open(SettingsRoute.of(PLUGIN_HUB)) }
-            )
             else -> error("Unexpected agent section $section")
         }
     }

@@ -23,7 +23,7 @@ data class PrimaryCliSpec(
 object OpenagentFreeCliCatalog {
 
     const val COMPANY_NAME = "Hypron Technologies"
-    const val DISPLAY_VERSION = "v1.3.0"
+    const val DISPLAY_VERSION = "v1.3.1"
     const val WEBSITE_URL = Constants.WEBSITE_URL
     const val COMMANDS_URL = Constants.COMMANDS_URL
     const val PRIVACY_URL = Constants.PRIVACY_POLICY_URL
@@ -36,8 +36,7 @@ object OpenagentFreeCliCatalog {
         PrimaryCliSpec("codex", "Codex CLI", "codex", "OPENAI_API_KEY", "https://chatgpt.com"),
         PrimaryCliSpec("claude", "Claude Code", "claude", "ANTHROPIC_API_KEY", "https://claude.ai"),
         PrimaryCliSpec("opencode", "OpenCode CLI", "opencode", "OPENCODE_API_KEY", "https://opencode.ai"),
-        PrimaryCliSpec("dsh", "DeepSeek Harness CLI", "dsh", "DEEPSEEK_API_KEY", "https://platform.deepseek.com"),
-        PrimaryCliSpec("cursor", "Cursor CLI", "cursor-agent", "CURSOR_API_KEY", "https://cursor.com")
+        PrimaryCliSpec("dsh", "DeepSeek Harness CLI", "dsh", "DEEPSEEK_API_KEY", "https://platform.deepseek.com")
     )
 
     fun isBinaryInstalledInTermux(context: Context, commandName: String): Boolean {

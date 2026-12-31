@@ -35,13 +35,12 @@ if (terminalEl) {
       '<span style="color:#34d399">[✓]</span> Codex (:8082) · OpenAI ChatGPT session active',
       '<span style="color:#34d399">[✓]</span> Claude Code (:8083) · Claude Sonnet router active',
       '<span style="color:#34d399">[✓]</span> OpenCode (:8084) · Free built-in models ready',
-      '<span style="color:#34d399">[✓]</span> Cursor Agent (:8085) · cursor-agent OAuth / Keystore ready',
-      '<span style="color:#34d399">[✓]</span> DeepSeek Harness (:8086) · NVIDIA NIM &amp; Groq pool ready'
+      '<span style="color:#34d399">[✓]</span> DeepSeek Harness (:8085) · Node.js + pnpm &amp; NVIDIA NIM / Groq ready'
     ],
     [
       '<span style="color:#a78bfa">$</span> jarvis run --scope workspace "Refactor Jetpack Compose Screen"',
       '<span style="color:#94a3b8">[Jarvis]</span> Scope: In-App Workspace &amp; Terminal only (Zero Accessibility permission)',
-      '<span style="color:#38bdf8">[Router]</span> Selected Cursor Agent + Keystore Encrypted ENV',
+      '<span style="color:#38bdf8">[Router]</span> Selected Openagent Agent + Keystore Encrypted ENV',
       '<span style="color:#34d399">[Done]</span> Build verified with &lt;200 DEX registers.'
     ],
     [

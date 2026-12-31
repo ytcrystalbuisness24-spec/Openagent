@@ -404,7 +404,7 @@ jobs:
               "final-release/${RELEASE_APK}"
           else
             gh release create "$RELEASE_TAG" -R "${{ github.repository }}" \
-              --title "Openagent ${RELEASE_TAG} (Cursor CLI · DSH Fix · 25k+ Plugin Hub · Connect to PC)" \
-              --notes "Openagent ${RELEASE_TAG} by Hypron Technologies — Ad-Free release featuring built-in offline Termux Linux, all 6 CLI workspaces (Antigravity, Codex, Claude Code, OpenCode, DeepSeek Harness with bundled Node.js + pnpm fix, and real Cursor CLI cursor-agent), Custom API Providers with 1-tap presets + Android Keystore vault, 25,000+ Multi-Agent Plugin Hub, offline Wi-Fi/Bluetooth Connect to PC, and full Privacy Policy / Terms compliance." \
+              --title "Openagent ${RELEASE_TAG} (5 CLIs · DSH Fix · Native Connect to PC)" \
+              --notes "Openagent ${RELEASE_TAG} by Hypron Technologies — Ad-Free release featuring built-in offline Termux Linux, all 5 CLI workspaces (Antigravity, Codex, Claude Code, OpenCode, DeepSeek Harness with bundled Node.js + pnpm fix), native Connect to PC in the left sidebar drawer, Custom API Providers with 1-tap presets + Android Keystore vault, Jarvis Live, Termux:X11, Local Browser, and full Privacy Policy / Terms compliance." \
               "final-release/${RELEASE_APK}"
           fi

@@ -97,9 +97,9 @@ func manifestFor(doc map[string]interface{}, current []string, web bool) map[str
 const profileWorkspaceYAML = "packages:\n  - .\n\nnodeLinker: hoisted\nautoInstallPeers: false\n"
 
 const profileRootYAML = "# dsh profile root — an empty entry list. The tree is composed as patches: each bundle in package.json's\n" +
-	"# dsh.profile.bundles, then cordis.patch.yml, then the --patch overlays (AntiGem's bridge adds one on every start).\n[]\n"
+	"# dsh.profile.bundles, then cordis.patch.yml, then the --patch overlays (Openagent's bridge adds one on every start).\n[]\n"
 
-const profileUserYAML = "# AntiGem's dsh profile: your own patch layer (dsh's plugin manager also records plugin on/off states here).\n[]\n"
+const profileUserYAML = "# Openagent's dsh profile: your own patch layer (dsh's plugin manager also records plugin on/off states here).\n[]\n"
 
 // ensureProfile writes the profile before a dsh start: the missing files, the bridge's bundles in package.json, and,
 // with browser access on, the chat-link plugin.

@@ -291,7 +291,6 @@ object Troubleshoot {
         AgentKind.CODEX -> L.common.codex
         AgentKind.LOCAL -> "On-device"
         AgentKind.DSH -> L.common.deepseekHarness
-        AgentKind.CURSOR -> "Cursor CLI"
     }
 
     // ---- network --------------------------------------------------------------------------------------------------
@@ -694,7 +693,7 @@ object Troubleshoot {
                 AgentKind.CODEX -> Kind.CODEX
                 AgentKind.DSH -> Kind.DSH
                 // (not a server agent: never in the list above)
-                AgentKind.LOCAL, AgentKind.CURSOR -> Kind.AGY
+                AgentKind.LOCAL -> Kind.AGY
             }
             Section(kindOf, agentName(kind), rows, if (logLines.isNotEmpty()) listOf(Lines(T.recentOutput, maskLines(logLines, 60))) else emptyList())
         }
