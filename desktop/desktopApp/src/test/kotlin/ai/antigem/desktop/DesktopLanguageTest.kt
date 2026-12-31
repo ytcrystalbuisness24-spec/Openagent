@@ -71,7 +71,7 @@ class DesktopLanguageTest {
         assertEquals("Review destinations", L.settings.systemPages.restoreReview)
         assertEquals("every 5 days", L.settings.systemPages.cadence(5, "days"))
         assertEquals("1 APK built", L.settings.setup.built(1))
-        assertEquals("AntiGem", L.settings.shell.antigem)
+        assertEquals("Openagent", L.settings.shell.antigem)
         assertEquals("valid", L.common.cancel)
     }
 

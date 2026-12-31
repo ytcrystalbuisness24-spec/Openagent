@@ -28,7 +28,7 @@ fun main(args: Array<String>) {
     val (result, appearanceResult) = runBlocking {
         val option = args.firstOrNull { it.startsWith("--language=") }
         if (option != null && !DesktopLanguage.apply(option.substringAfter('='))) {
-            System.err.println("Could not load the requested AntiGem language. Keeping the current language.")
+            System.err.println("Could not load the requested Openagent language. Keeping the current language.")
         }
         file.read() to appearanceFile.read()
     }

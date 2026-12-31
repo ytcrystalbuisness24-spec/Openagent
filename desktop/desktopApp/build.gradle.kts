@@ -172,12 +172,22 @@ compose.desktop {
     application {
         mainClass = "ai.antigem.desktop.MainKt"
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "AntiGem"
-            // Development packaging only. Desktop releases will have their own version policy.
-            packageVersion = "1.0.0"
+            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb)
+            packageName = "Openagent"
+            packageVersion = bridgeVersion(rootProject.layout.projectDirectory.file("../version.json").asFile)
+                .substringBefore('-')
+            description = "Openagent Desktop by Hypron Technologies"
+            vendor = "Hypron Technologies"
             macOS {
-                bundleID = "ai.antigem.desktop"
+                bundleID = "ai.openagt.desktop"
+            }
+            windows {
+                menuGroup = "Openagent"
+                upgradeUuid = "8f43f59a-4e82-4b64-a9d3-19f8e1a2c3d4"
+            }
+            linux {
+                packageName = "openagent-desktop"
+                menuGroup = "Development"
             }
         }
     }

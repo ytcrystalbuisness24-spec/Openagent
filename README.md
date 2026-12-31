@@ -64,8 +64,9 @@
   - Bundled Termux rootfs (`bootstrap-aarch64` / `x86_64`) and core toolchain (`bash`, `zsh`, `git`, `python`, `pip`, `nodejs`, `npm`, `pnpm`, `openssh`, `ripgrep`, `curl`, `zip`, `unzip`, `termux-api`, `Termux:X11`).
 - **Guest Workspace & Android Keystore AES-256-GCM BYOK:**
   - Starts cleanly in Guest Workspace mode with zero forced cloud login walls.
-- **All Android Devices (Android 7.0 – 16+):**
-  - Supports `arm64-v8a` and `x86_64`, 16 KB page-size alignment, Android 7–16+ compatibility.
+- **All Platforms & All Devices (Android · Windows · Linux):**
+  - **Android:** `arm64-v8a` phones/tablets (`Openagent-v2.0.9-beta.1.apk`), rooted Ubuntu Chroot (`-chroot.apk`), and `x86_64` tablets/Chromebooks/emulators (`-x86_64.apk`).
+  - **Windows & Linux Desktop:** Native Compose Desktop app (`Openagent-Desktop` `.zip`/`.msi` for Windows, `.deb`/`.tar.gz` for Linux) + cross-compiled Go Bridge binaries (`windows/amd64`, `windows/arm64`, `linux/amd64`, `linux/arm64`).
 
 ---
 

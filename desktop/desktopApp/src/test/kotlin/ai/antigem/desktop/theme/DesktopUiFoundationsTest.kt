@@ -100,7 +100,7 @@ class DesktopUiFoundationsTest {
                             },
                             center = {
                                 Column {
-                                    Text("AntiGem Desktop", style = ChatType.title)
+                                    Text("Openagent Desktop", style = ChatType.title)
                                     AgentStatusDot(listOf(AppColors.success, AppColors.warning), pulsing = true)
                                 }
                             },
@@ -117,7 +117,7 @@ class DesktopUiFoundationsTest {
         assertFalse("Unsupported graphics device must fall back to flat material", observedLive)
         assertTrue(observedPageIsNull)
         assertTrue(observedSceneIsNull)
-        compose.onNodeWithText("AntiGem Desktop").assertIsDisplayed()
+        compose.onNodeWithText("Openagent Desktop").assertIsDisplayed()
 
         // Switch to Dark Classic
         compose.runOnIdle { prefs = prefs.copy(themeMode = DesktopThemeMode.DARK, monet = false) }
