@@ -877,6 +877,7 @@ object JarvisMcp {
         "opencode" -> AgentKind.OPENCODE
         "codex" -> AgentKind.CODEX
         "dsh", "deepseek", "deepseek harness" -> AgentKind.DSH
+        "cursor", "cursor-agent" -> AgentKind.CURSOR
         // (never the on-device chat: it can't run tasks)
         else -> vm.newChatAgent.value.takeIf { it in vm.enabledAgents.value && it != AgentKind.LOCAL }
             ?: vm.enabledAgents.value.firstOrNull { it != AgentKind.LOCAL } ?: AgentKind.CLAUDE
@@ -902,7 +903,7 @@ object JarvisMcp {
         return if (owner != caller) "That chat is a task of ${JarvisManagers.nameOf(owner)}: only that Jarvis chat directs it." else null
     }
 
-    private fun agentName(agent: AgentKind) = when (agent) { AgentKind.CLAUDE -> "Claude Code"; AgentKind.OPENCODE -> "OpenCode"; AgentKind.CODEX -> "Codex"; AgentKind.AGY -> "Antigravity"; AgentKind.LOCAL -> "On-device"; AgentKind.DSH -> "DeepSeek Harness" }
+    private fun agentName(agent: AgentKind) = when (agent) { AgentKind.CLAUDE -> "Claude Code"; AgentKind.OPENCODE -> "OpenCode"; AgentKind.CODEX -> "Codex"; AgentKind.AGY -> "Antigravity"; AgentKind.LOCAL -> "On-device"; AgentKind.DSH -> "DeepSeek Harness"; AgentKind.CURSOR -> "Cursor CLI" }
 
     /** Hidden in front of every task's goal: how a sub-agent of Jarvis works and reports, and its team's role. */
     private fun subAgentBrief(team: JarvisManagers.Team?): String = buildString {
@@ -1435,6 +1436,7 @@ object JarvisMcp {
         AgentKind.OPENCODE -> vm.openCodeBackend.availableModels.value
         AgentKind.CODEX -> vm.codexBackend.availableModels.value
         AgentKind.LOCAL -> vm.localBackend.availableModels.value
+        AgentKind.CURSOR -> vm.cursorBackend.availableModels.value
         AgentKind.DSH -> vm.dshBackend.availableModels.value
         AgentKind.AGY -> vm.agyBackend.enabledModels.value
     }
@@ -1459,6 +1461,7 @@ object JarvisMcp {
             if ((which == "all" || which == "opencode") && AgentKind.OPENCODE in vm.enabledAgents.value) section("opencode", AgentKind.OPENCODE, vm.openCodeBackend.selectedModelId.value)
             if ((which == "all" || which == "codex") && AgentKind.CODEX in vm.enabledAgents.value) section("codex", AgentKind.CODEX, vm.codexBackend.selectedModelId.value)
             if ((which == "all" || which == "dsh") && AgentKind.DSH in vm.enabledAgents.value) section("dsh", AgentKind.DSH, vm.dshBackend.selectedModelId.value)
+            if ((which == "all" || which == "cursor") && AgentKind.CURSOR in vm.enabledAgents.value) section("cursor", AgentKind.CURSOR, vm.cursorBackend.selectedModelId.value)
             put("jarvis_chat_model", JarvisPreferences.modelId.value.ifBlank { "default" })
         })
     }

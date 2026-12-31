@@ -87,4 +87,15 @@ class OpenagentV110Test {
         assertEquals("how do I connect pc?", AntiGemGuide.question("/openagent how do I connect pc?"))
         assertNotNull(AntiGemGuide.question("/antigem help"))
     }
+
+    @Test fun cursorCliIntegrationAndCustomProvidersAreConfigured() {
+        assertTrue(ai.antigem.domain.model.AgentKind.entries.contains(ai.antigem.domain.model.AgentKind.CURSOR))
+        assertTrue(ai.antigem.data.local.OpenagentKeyVault.SUPPORTED_KEYS.any { it.first == "CURSOR_API_KEY" })
+        assertTrue("cursor" in ai.antigem.data.local.OpenagentCustomProviders.DEFAULT_ALL_CLI_TARGETS)
+        assertTrue(MarketplaceAgent.entries.contains(MarketplaceAgent.CURSOR))
+        assertEquals(
+            "https://website-eight-lilac-65.vercel.app/privacy",
+            ai.antigem.data.local.Constants.PRIVACY_POLICY_URL
+        )
+    }
 }

@@ -338,6 +338,31 @@ fun dshStatusEntry(
     }
 }
 
+fun cursorStatusEntry(
+    state: ai.antigem.data.agent.cursor.CursorState,
+    version: String?,
+    installing: Boolean,
+    onSetup: () -> Unit,
+    onRetry: () -> Unit
+): AgentStatusEntry {
+    if (installing) {
+        return AgentStatusEntry(AgentKind.CURSOR, "Installing…", SystemStatus.STARTING.dotColor, "Installing cursor-agent CLI…", pending = true)
+    }
+    val color = when (state) {
+        ai.antigem.data.agent.cursor.CursorState.READY -> SystemStatus.CONNECTED.dotColor
+        ai.antigem.data.agent.cursor.CursorState.CHECKING -> SystemStatus.STARTING.dotColor
+        ai.antigem.data.agent.cursor.CursorState.TERMUX_REQUIRED, ai.antigem.data.agent.cursor.CursorState.NOT_INSTALLED -> SystemStatus.OFFLINE.dotColor
+        ai.antigem.data.agent.cursor.CursorState.ERROR -> ClaudeStatus.ERROR.dotColor
+    }
+    return when (state) {
+        ai.antigem.data.agent.cursor.CursorState.READY -> AgentStatusEntry(AgentKind.CURSOR, state.label, color, version ?: "cursor-agent ready", isReady = true)
+        ai.antigem.data.agent.cursor.CursorState.CHECKING -> AgentStatusEntry(AgentKind.CURSOR, state.label, color, "Checking cursor-agent binary…", pending = true)
+        ai.antigem.data.agent.cursor.CursorState.TERMUX_REQUIRED -> AgentStatusEntry(AgentKind.CURSOR, state.label, color, "Install Termux Linux environment first", AgentStatusAction(L.common.install, onSetup))
+        ai.antigem.data.agent.cursor.CursorState.NOT_INSTALLED -> AgentStatusEntry(AgentKind.CURSOR, state.label, color, "Cursor CLI is not installed yet", AgentStatusAction(L.common.install, onSetup))
+        ai.antigem.data.agent.cursor.CursorState.ERROR -> AgentStatusEntry(AgentKind.CURSOR, state.label, color, null, AgentStatusAction(L.common.retry, onRetry))
+    }
+}
+
 fun claudePlanLabel(raw: String): String = when (raw.lowercase()) {
     "pro" -> L.agents.agentStatusUi.pro
     "max" -> L.agents.agentStatusUi.max
@@ -450,8 +475,9 @@ fun AgentStatusIndicator(
     val openCode = entries.find { it.agent == AgentKind.OPENCODE }
     val codex = entries.find { it.agent == AgentKind.CODEX }
     val dsh = entries.find { it.agent == AgentKind.DSH }
+    val cursor = entries.find { it.agent == AgentKind.CURSOR }
     // one slice per enabled agent
-    val colors = listOfNotNull(agy, claude, openCode, codex, dsh).map { it.color }
+    val colors = listOfNotNull(agy, claude, openCode, codex, dsh, cursor).map { it.color }
     Box(
         modifier = modifier
             .a11yMinTouchTarget(talkBackOn)

@@ -211,17 +211,20 @@ func (m *Manager) ensureTermuxPackages(ctx context.Context, j *installJob) error
 	err := cliutil.InstallTermuxPackages(m.termuxPrefix(), func(bin string, args ...string) error {
 		return m.runLogged(ctx, j, "", bin, args...)
 	}, need...)
-	if err != nil {
-		// If apt failed on pnpm while nodejs/npm exist, install pnpm globally via npm as fallback.
+	if m.nodeBin() != "" && m.pnpmBin() == "" {
 		npm := filepath.Join(m.termuxPrefix(), "bin", "npm")
-		if m.nodeBin() != "" && m.pnpmBin() == "" {
-			if _, statErr := os.Stat(npm); statErr == nil {
+		offlinePnpm := filepath.Join(m.termuxPrefix(), "share", "openagent", "pnpm-latest.tgz")
+		if _, statErr := os.Stat(npm); statErr == nil {
+			if _, offErr := os.Stat(offlinePnpm); offErr == nil {
+				_ = m.runLogged(ctx, j, "", npm, "install", "-g", offlinePnpm)
+			}
+			if m.pnpmBin() == "" {
 				_ = m.runLogged(ctx, j, "", npm, "install", "-g", "pnpm")
 			}
 		}
-		if m.nodeBin() == "" || m.pnpmBin() == "" {
-			return fmt.Errorf("installing %s failed: %w", strings.Join(need, ", "), err)
-		}
+	}
+	if err != nil && (m.nodeBin() == "" || m.pnpmBin() == "") {
+		return fmt.Errorf("installing %s failed: %w", strings.Join(need, ", "), err)
 	}
 	return nil
 }
@@ -239,6 +242,7 @@ func (m *Manager) pnpmAdd(ctx context.Context, j *installJob, pnpm, dir string, 
 	args = append(args, "--ignore-scripts", "--ignore-workspace", "--reporter=append-only",
 		"--config.store-dir="+m.l.pnpmStore(), "--config.cache-dir="+m.l.pnpmCache(),
 		"--config.node-linker=isolated", "--config.hoist=true",
+		"--config.fetch-retries=5", "--config.network-timeout=60000",
 		"--config.auto-install-peers=true", "--config.strict-peer-dependencies=false")
 	if m.android() {
 		// Android refuses hard links in app data (SELinux); pnpm would find that out and copy anyway

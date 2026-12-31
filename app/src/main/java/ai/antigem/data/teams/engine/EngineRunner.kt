@@ -178,6 +178,7 @@ class EngineRunner(private val app: Application, private val scope: CoroutineSco
             vm.agyBackend.rememberChatModel(id, chosen)
             AgySession(vm, hub, id, enum).apply { appliedModel = chosen; appliedEffort = s.effort; appliedPersonaKey = s.personaKey }
         }
+        AgentKind.CURSOR -> error("Cursor CLI uses direct PTY chats")
         AgentKind.LOCAL -> error("On-device chats can't be team members")
     }
 
@@ -219,6 +220,7 @@ class EngineRunner(private val app: Application, private val scope: CoroutineSco
                 appliedModel = chosen; appliedEffort = s.effort; appliedPersonaKey = s.personaKey
             }
         }
+        AgentKind.CURSOR -> error("Cursor CLI uses direct PTY chats")
         AgentKind.LOCAL -> error("On-device chats can't be team members")
     }
 
@@ -292,6 +294,7 @@ class EngineRunner(private val app: Application, private val scope: CoroutineSco
         AgentKind.DSH -> vm.dshBackend.resolvedDefaultModel().ifBlank { localFallback }
         AgentKind.AGY -> vm.agyBackend.selectedModelId.value.ifBlank { localFallback }
         AgentKind.CLAUDE -> "default"
+        AgentKind.CURSOR -> vm.cursorBackend.selectedModelId.value.ifBlank { localFallback }
         AgentKind.LOCAL -> localFallback
     }
 

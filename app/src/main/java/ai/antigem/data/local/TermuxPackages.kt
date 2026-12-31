@@ -19,7 +19,7 @@ enum class TermuxTool(val packages: String, val core: Boolean = false, val defau
     SSH("openssh", core = true),
     ARCHIVES("zip unzip curl", core = true),
     PYTHON("python python-pip"),
-    NODE("nodejs-lts npm"),
+    NODE("nodejs npm pnpm"),
     API("termux-api"),
     CLANG("clang make", default = false),
     GO("golang", default = false),

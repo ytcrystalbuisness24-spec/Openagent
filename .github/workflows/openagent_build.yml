@@ -88,7 +88,7 @@ jobs:
           cp version.json agy_ide_bridge/pkg/buildinfo/version.json
           trap 'rm -f agy_ide_bridge/pkg/buildinfo/version.json' EXIT
           cd agy_ide_bridge
-          go test -v ./pkg/attention/... ./pkg/devicelink/... ./pkg/phoneenv/...
+          go test -v ./pkg/attention/... ./pkg/devicelink/... ./pkg/phoneenv/... ./pkg/cliutil/... ./pkg/dsh/...
 
       - name: Run Direct unit tests
         env:
@@ -404,7 +404,7 @@ jobs:
               "final-release/${RELEASE_APK}"
           else
             gh release create "$RELEASE_TAG" -R "${{ github.repository }}" \
-              --title "Openagent ${RELEASE_TAG} (v4 Studio · 25k+ Plugin Hub · Built-In Termux Linux)" \
-              --notes "Openagent ${RELEASE_TAG} by Hypron Technologies — Ad-Free release featuring built-in offline Termux Linux, all 5 CLI workspaces (Antigravity, Codex, Claude Code with free sign-up & API key option, OpenCode, DeepSeek Harness), 25,000+ Multi-Agent Plugin Hub, v4 Autonomous Studio (Parallel Worktree Swarm, Self-Healing APK Builder, FTS5 Memory RAG, Jarvis Live Screen Co-Pilot, Workflows, Smart Router), native /btw side-questions, prompt queueing, and Connect to PC." \
+              --title "Openagent ${RELEASE_TAG} (Cursor CLI · DSH Fix · 25k+ Plugin Hub · Connect to PC)" \
+              --notes "Openagent ${RELEASE_TAG} by Hypron Technologies — Ad-Free release featuring built-in offline Termux Linux, all 6 CLI workspaces (Antigravity, Codex, Claude Code, OpenCode, DeepSeek Harness with bundled Node.js + pnpm fix, and real Cursor CLI cursor-agent), Custom API Providers with 1-tap presets + Android Keystore vault, 25,000+ Multi-Agent Plugin Hub, offline Wi-Fi/Bluetooth Connect to PC, and full Privacy Policy / Terms compliance." \
               "final-release/${RELEASE_APK}"
           fi

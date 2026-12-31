@@ -883,7 +883,19 @@ fun ChatScreen(
             installing = linuxUnpacking || dshCliJob?.running == true
         )
     } else null
-    val agentEntries = listOfNotNull(agyEntry, claudeEntry, openCodeEntry, codexEntry, dshEntry)
+    val cursorState by viewModel.cursorBackend.state.collectAsState()
+    val cursorVersion by viewModel.cursorBackend.installedVersion.collectAsState()
+    val cursorInstalling by viewModel.cursorBackend.isInstalling.collectAsState()
+    val cursorEntry = if (ai.antigem.domain.model.AgentKind.CURSOR in enabledAgents) {
+        ai.antigem.ui.agents.cursorStatusEntry(
+            state = cursorState,
+            version = cursorVersion,
+            installing = linuxUnpacking || cursorInstalling,
+            onSetup = { navigation.settings(SettingsLaunch(SettingsSection.CURSOR)) },
+            onRetry = { viewModel.cursorBackend.retryConnections() }
+        )
+    } else null
+    val agentEntries = listOfNotNull(agyEntry, claudeEntry, openCodeEntry, codexEntry, dshEntry, cursorEntry)
 
     // Codex's "/" commands that open a screen of the app instead of going to Codex
     val handleCodexCommand: (ai.antigem.data.agent.codex.CodexChatBackend.AppCommand) -> Unit = { cmd ->
@@ -1544,6 +1556,12 @@ fun ChatScreen(
                 else -> L.chat.screen.chooseModel
             },
             family = ai.antigem.domain.model.ModelFamily.OTHER
+        )
+    } else if (currentConv?.agent == ai.antigem.domain.model.AgentKind.CURSOR) {
+        enabledModels.find { it.id == selectedModelId } ?: AiModel(
+            id = selectedModelId.ifBlank { "auto" },
+            displayName = selectedModelId.ifBlank { "Auto (Cursor)" },
+            family = ai.antigem.domain.model.ModelFamily.CLAUDE
         )
     } else if (customAgy && enabledModels.isEmpty()) {
         AiModel("", if (isRefreshingModels || agyProvider.busy) L.chat.screen.loadingModels else L.chat.screen.modelsUnavailable)

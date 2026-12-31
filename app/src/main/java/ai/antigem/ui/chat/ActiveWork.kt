@@ -41,6 +41,7 @@ internal data class ActiveWork(
                 AgentKind.OPENCODE -> t.opencodeIsWorkingInNames(names)
                 AgentKind.CODEX -> t.codexIsWorkingInNames(names)
                 AgentKind.DSH -> t.deepseekHarnessIsWorkingInNames(names)
+                AgentKind.CURSOR -> "Cursor is working in $names"
                 AgentKind.LOCAL -> L.settings.power.local
             })
         }
@@ -77,7 +78,10 @@ internal fun ChatViewModel.observeActiveWork(): Flow<ActiveWork> {
         turns(AgentKind.CLAUDE, claudeBackend.conversations, claudeBackend.currentConversation, claudeBackend.isCurrentChatActivelyRunning),
         turns(AgentKind.OPENCODE, openCodeBackend.conversations, openCodeBackend.currentConversation, openCodeBackend.isCurrentChatActivelyRunning),
         turns(AgentKind.CODEX, codexBackend.conversations, codexBackend.currentConversation, codexBackend.isCurrentChatActivelyRunning),
-        turns(AgentKind.DSH, dshBackend.conversations, dshBackend.currentConversation, dshBackend.isCurrentChatActivelyRunning)
+        combine(
+            turns(AgentKind.DSH, dshBackend.conversations, dshBackend.currentConversation, dshBackend.isCurrentChatActivelyRunning),
+            turns(AgentKind.CURSOR, cursorBackend.conversations, cursorBackend.currentConversation, cursorBackend.isStreaming)
+        ) { dsh, cur -> dsh + cur }
     ) { a, b, c, d, e -> a + b + c + d + e }
     val busyInstances = agyBackend.activeInstances.map { instances ->
         instances.filter { it.isBusy }.map { it.conversationId }.toSet()

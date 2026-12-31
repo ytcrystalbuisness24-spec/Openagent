@@ -52,6 +52,8 @@ import ai.antigem.data.local.CustomProviderSpec
 import ai.antigem.data.local.CustomProviderTestResult
 import ai.antigem.data.local.CustomProviderType
 import ai.antigem.data.local.OpenagentCustomProviders
+import ai.antigem.data.local.OpenagentKeyVault
+import androidx.compose.material3.ButtonDefaults
 import ai.antigem.i18n.L
 import ai.antigem.ui.settings.connections.ConnectionCard
 import ai.antigem.ui.settings.connections.ConnectionColumn
@@ -63,8 +65,27 @@ private val CLI_TARGETS = listOf(
     "codex" to "Codex",
     "claude" to "Claude Code",
     "deepseek" to "DeepSeek",
+    "cursor" to "Cursor CLI",
     "kilo" to "Kilo Code",
     "antigravity" to "Antigravity"
+)
+
+private data class BuiltInProviderPreset(
+    val label: String,
+    val type: CustomProviderType,
+    val baseUrl: String,
+    val defaultModel: String
+)
+
+private val BUILT_IN_PRESETS = listOf(
+    BuiltInProviderPreset("Gemini", CustomProviderType.GOOGLE_COMPAT, "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
+    BuiltInProviderPreset("OpenAI", CustomProviderType.OPENAI_COMPAT, "https://api.openai.com/v1", "gpt-4o"),
+    BuiltInProviderPreset("Anthropic", CustomProviderType.ANTHROPIC_COMPAT, "https://api.anthropic.com/v1", "claude-sonnet-4-20250514"),
+    BuiltInProviderPreset("Groq", CustomProviderType.OPENAI_COMPAT, "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+    BuiltInProviderPreset("NVIDIA NIM", CustomProviderType.OPENAI_COMPAT, "https://integrate.api.nvidia.com/v1", "meta/llama-3.1-70b-instruct"),
+    BuiltInProviderPreset("xAI", CustomProviderType.OPENAI_COMPAT, "https://api.x.ai/v1", "grok-3"),
+    BuiltInProviderPreset("GitHub Models", CustomProviderType.OPENAI_COMPAT, "https://models.inference.ai.azure.com", "gpt-4o"),
+    BuiltInProviderPreset("Ollama (Local)", CustomProviderType.CUSTOM, "http://localhost:11434/v1", "qwen2.5-coder:7b")
 )
 
 @Composable
@@ -148,6 +169,40 @@ fun CustomProvidersScreen() {
                 }
             }
         }
+
+        ConnectionCard {
+            var confirmClearAll by remember { mutableStateOf(false) }
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                onClick = { confirmClearAll = true }
+            ) {
+                Icon(Icons.Outlined.DeleteOutline, null, Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Clear All API Keys & Reset Local Data", fontSize = 12.5.sp)
+            }
+            if (confirmClearAll) {
+                AlertDialog(
+                    onDismissRequest = { confirmClearAll = false },
+                    title = { Text("Clear All API Keys & Reset Local Data?") },
+                    text = { Text("Deletes all encrypted API keys, custom providers, and resets local CLI session credentials.") },
+                    confirmButton = {
+                        Button(
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                            onClick = {
+                                confirmClearAll = false
+                                OpenagentKeyVault.clearAll(context)
+                                OpenagentCustomProviders.clearAll(context)
+                                Toast.makeText(context, "All API keys and custom providers cleared", Toast.LENGTH_LONG).show()
+                            }
+                        ) { Text("Clear & Reset") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { confirmClearAll = false }) { Text(L.common.cancel) }
+                    }
+                )
+            }
+        }
     }
 
     editing?.let { initial ->
@@ -213,6 +268,21 @@ private fun CustomProviderEditorDialog(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                Text("Quick Cloud & Local Presets (Settings Only)", fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    BUILT_IN_PRESETS.forEach { preset ->
+                        FilterChip(
+                            selected = name == preset.label && baseUrl == preset.baseUrl,
+                            onClick = {
+                                name = preset.label
+                                type = preset.type
+                                baseUrl = preset.baseUrl
+                                modelId = preset.defaultModel
+                            },
+                            label = { Text(preset.label, fontSize = 11.sp) }
+                        )
+                    }
+                }
                 Text(L.customProviders.providerType, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     CustomProviderType.entries.forEach { t ->

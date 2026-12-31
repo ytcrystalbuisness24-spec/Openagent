@@ -38,8 +38,9 @@ CORE_PACKAGES = [
     "curl",
     "python",
     "python-pip",
-    "nodejs-lts",
+    "nodejs",
     "npm",
+    "pnpm",
     "termux-api",
 ]
 ZSH_PLUGINS = [

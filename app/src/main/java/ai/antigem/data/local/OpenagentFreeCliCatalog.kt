@@ -23,20 +23,21 @@ data class PrimaryCliSpec(
 object OpenagentFreeCliCatalog {
 
     const val COMPANY_NAME = "Hypron Technologies"
-    const val DISPLAY_VERSION = "v1.2.0"
-    const val WEBSITE_URL = "https://website-eight-lilac-65.vercel.app/"
-    const val COMMANDS_URL = "https://website-eight-lilac-65.vercel.app/commands"
-    const val PRIVACY_URL = "https://website-eight-lilac-65.vercel.app/privacy"
-    const val TERMS_URL = "https://website-eight-lilac-65.vercel.app/terms"
-    const val SUPPORT_EMAIL = "hyprontech.pvt.ltd@gmail.com"
-    const val REPO_URL = "https://github.com/ytcrystalbuisness24-spec/Openagent"
+    const val DISPLAY_VERSION = "v1.3.0"
+    const val WEBSITE_URL = Constants.WEBSITE_URL
+    const val COMMANDS_URL = Constants.COMMANDS_URL
+    const val PRIVACY_URL = Constants.PRIVACY_POLICY_URL
+    const val TERMS_URL = Constants.TERMS_URL
+    const val SUPPORT_EMAIL = Constants.SUPPORT_EMAIL
+    const val REPO_URL = Constants.REPO_URL
 
     val PRIMARY_CLIS: List<PrimaryCliSpec> = listOf(
         PrimaryCliSpec("agy", "Antigravity", "agy", "OPENAGENT_UNIVERSAL_API_KEY", "https://accounts.google.com"),
         PrimaryCliSpec("codex", "Codex CLI", "codex", "OPENAI_API_KEY", "https://chatgpt.com"),
         PrimaryCliSpec("claude", "Claude Code", "claude", "ANTHROPIC_API_KEY", "https://claude.ai"),
         PrimaryCliSpec("opencode", "OpenCode CLI", "opencode", "OPENCODE_API_KEY", "https://opencode.ai"),
-        PrimaryCliSpec("dsh", "DeepSeek Harness CLI", "dsh", "DEEPSEEK_API_KEY", "https://platform.deepseek.com")
+        PrimaryCliSpec("dsh", "DeepSeek Harness CLI", "dsh", "DEEPSEEK_API_KEY", "https://platform.deepseek.com"),
+        PrimaryCliSpec("cursor", "Cursor CLI", "cursor-agent", "CURSOR_API_KEY", "https://cursor.com")
     )
 
     fun isBinaryInstalledInTermux(context: Context, commandName: String): Boolean {

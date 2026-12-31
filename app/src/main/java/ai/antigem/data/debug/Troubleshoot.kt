@@ -291,6 +291,7 @@ object Troubleshoot {
         AgentKind.CODEX -> L.common.codex
         AgentKind.LOCAL -> "On-device"
         AgentKind.DSH -> L.common.deepseekHarness
+        AgentKind.CURSOR -> "Cursor CLI"
     }
 
     // ---- network --------------------------------------------------------------------------------------------------

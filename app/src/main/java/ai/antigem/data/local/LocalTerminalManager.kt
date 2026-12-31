@@ -285,6 +285,11 @@ class LocalPtySession(
                 } catch (_: Exception) {}
 
                 envMap.putAll(paths)
+                val localBinPath = File(home, ".local/bin").absolutePath
+                val curPath = envMap["PATH"].orEmpty()
+                if (!curPath.contains(localBinPath)) {
+                    envMap["PATH"] = if (curPath.isBlank()) localBinPath else "$localBinPath:$curPath"
+                }
                 envMap["TERM"] = "xterm-256color"
                 envMap["COLORTERM"] = "truecolor"
                 if (envMap["LS_COLORS"].isNullOrEmpty()) envMap["LS_COLORS"] = TERMINAL_LS_COLORS
@@ -302,6 +307,9 @@ class LocalPtySession(
                 envMap["LINES"] = "$safeRows"
                 envMap["PS1"] = "$ "
                 OpenagentKeyVault.exportEnvMap(context).forEach { (k, v) ->
+                    if (envMap[k].isNullOrEmpty()) envMap[k] = v
+                }
+                OpenagentCustomProviders.exportEnvMap(context, envMap).forEach { (k, v) ->
                     if (envMap[k].isNullOrEmpty()) envMap[k] = v
                 }
 

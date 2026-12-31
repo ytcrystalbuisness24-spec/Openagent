@@ -123,6 +123,7 @@ object OpenagentCustomProviders {
         "claude",
         "opencode",
         "deepseek",
+        "cursor",
         "kilo"
     )
 
@@ -375,6 +376,11 @@ object OpenagentCustomProviders {
                 if ("antigravity" in targets && p.type == CustomProviderType.GOOGLE_COMPAT) {
                     setIfUnset("GEMINI_API_KEY", key)
                 }
+                if ("cursor" in targets && p.type != CustomProviderType.ANTHROPIC_COMPAT && p.type != CustomProviderType.GOOGLE_COMPAT) {
+                    setIfUnset("OPENAI_API_KEY", key)
+                    setIfUnset("OPENAI_BASE_URL", p.baseUrl)
+                    setIfUnset("CURSOR_API_KEY", key)
+                }
                 if ("kilo" in targets && p.type != CustomProviderType.ANTHROPIC_COMPAT) {
                     setIfUnset("OPENAI_API_KEY", key)
                     setIfUnset("OPENAI_BASE_URL", p.baseUrl)
@@ -390,6 +396,10 @@ object OpenagentCustomProviders {
                     setIfUnset("ANTHROPIC_API_KEY", key)
                     setIfUnset("ANTHROPIC_BASE_URL", p.baseUrl)
                 }
+            } else if ("http://localhost" in p.baseUrl || "127.0.0.1" in p.baseUrl) {
+                // Local / Ollama endpoints do not always require an API key
+                setIfUnset("OPENAI_BASE_URL", p.baseUrl)
+                if (p.modelId.isNotBlank()) setIfUnset("OLLAMA_MODEL", p.modelId)
             }
         }
         return out

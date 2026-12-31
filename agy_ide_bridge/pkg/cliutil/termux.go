@@ -50,34 +50,60 @@ func InstallTermuxPackages(prefix string, run func(bin string, args ...string) e
 
 	bin := pkgBin
 	_, aptErr := os.Stat(aptGet)
+	updateOK := true
 	if aptErr == nil {
 		bin = aptGet
 		if err := run(bin, "update"); err != nil {
+			updateOK = false
 			// Refresh mirror and retry apt-get update once if mirror failed.
 			aptDir := filepath.Join(prefix, "etc", "apt")
 			if st, err2 := os.Stat(aptDir); err2 == nil && st.IsDir() {
 				_ = os.WriteFile(filepath.Join(aptDir, "sources.list"),
 					[]byte("deb "+termuxMirrorCandidates[0]+" stable main\n"), 0o644)
 				if retryErr := run(bin, "update"); retryErr == nil {
-					err = nil
+					updateOK = true
 				}
-			}
-			if err != nil {
-				return err
 			}
 		}
 	} else if _, err := os.Stat(pkgBin); err != nil {
 		bin = aptGet
 		if err := run(bin, "update"); err != nil {
-			return err
+			updateOK = false
+		}
+	}
+
+	// Remove conflicting nodejs-lts cleanly when upgrading to Termux nodejs (24+/26+).
+	for _, p := range packages {
+		if p == "nodejs" {
+			dpkgBin := filepath.Join(prefix, "bin", "dpkg")
+			if _, st := os.Stat(dpkgBin); st == nil {
+				_ = run(dpkgBin, "--remove", "--force-depends", "nodejs-lts")
+			}
+			break
 		}
 	}
 
 	// APT's -y leaves dpkg conffile prompts unanswered. Match bootstrap's
 	// policy: take the default, keeping the current file if there is no default.
-	args := []string{"install", "-y",
+	args := []string{"install", "-y", "--allow-downgrades",
 		"-o", "Dpkg::Options::=--force-confdef",
 		"-o", "Dpkg::Options::=--force-confold",
 	}
-	return run(bin, append(args, packages...)...)
+	if !updateOK {
+		args = append(args, "--no-download")
+	}
+	err := run(bin, append(args, packages...)...)
+	if err != nil && len(packages) > 1 {
+		// Retry without optional pnpm if APT lacks pnpm package (fallback installs pnpm via npm).
+		var coreOnly []string
+		for _, p := range packages {
+			if p != "pnpm" {
+				coreOnly = append(coreOnly, p)
+			}
+		}
+		if len(coreOnly) > 0 && len(coreOnly) < len(packages) {
+			return run(bin, append(args, coreOnly...)...)
+		}
+	}
+	return err
 }

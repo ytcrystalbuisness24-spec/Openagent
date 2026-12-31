@@ -13917,7 +13917,9 @@
     "pluginHub.title": "Plugin Hub (25k+)",
     "pluginHub.subtitle": "Codex, Claude Code, Antigravity & DeepSeek Marketplace Hub",
     "v4Studio.title": "v4 Autonomous Studio",
-    "v4Studio.subtitle": "Swarm worktrees, self-healing APK builder, FTS5 memory, co-pilot & workflows"
+    "v4Studio.subtitle": "Swarm worktrees, self-healing APK builder, FTS5 memory, co-pilot & workflows",
+    "cursor.title": "Cursor CLI",
+    "cursor.subtitle": "Official cursor-agent binary, OAuth login, API keys & Custom Providers"
   },
   "notes": {
     "settings.language.aiOff": "Segmented button: the agent picks its reply language",

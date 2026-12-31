@@ -923,6 +923,7 @@ internal fun SessionMarker(
             agent == AgentKind.AGY -> "AGY"
             agent == AgentKind.CLAUDE -> L.common.claude
             agent == AgentKind.DSH -> "DSH"
+            agent == AgentKind.CURSOR -> "Cursor"
             else -> agent?.label().orEmpty()
         }
         Text(shortName, Modifier.padding(start = 6.dp).widthIn(max = 68.dp), maxLines = 1,

@@ -77,11 +77,22 @@ func (m *Manager) ripgrepBin() string {
 // pnpmBin is the pnpm that installs dsh: Termux's package on Android (installed with nodejs), else `pnpm` on PATH
 // ("" when there is none). dsh's own plugin manager needs pnpm too.
 func (m *Manager) pnpmBin() string {
+	candidates := []string{}
 	if p := m.termuxPrefix(); p != "" {
-		bin := filepath.Join(p, "bin", "pnpm")
+		candidates = append(candidates, filepath.Join(p, "bin", "pnpm"))
+	}
+	if m.HomeDir != "" {
+		candidates = append(candidates,
+			filepath.Join(m.HomeDir, ".local", "share", "pnpm", "pnpm"),
+			filepath.Join(m.HomeDir, ".npm-global", "bin", "pnpm"),
+		)
+	}
+	for _, bin := range candidates {
 		if fi, err := os.Stat(bin); err == nil && !fi.IsDir() {
 			return bin
 		}
+	}
+	if m.termuxPrefix() != "" {
 		return ""
 	}
 	bin, err := exec.LookPath("pnpm")

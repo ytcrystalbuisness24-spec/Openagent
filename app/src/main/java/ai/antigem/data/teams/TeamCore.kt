@@ -405,6 +405,7 @@ object TeamCore {
         AgentKind.DSH -> ModelChoice(vm.dshBackend.selectedModelId.value, vm.dshBackend.effort.value)
         AgentKind.OPENCODE -> ModelChoice(vm.openCodeBackend.selectedModelId.value)
         AgentKind.AGY -> ModelChoice(vm.agyBackend.selectedModelId.value)
+        AgentKind.CURSOR -> ModelChoice(vm.cursorBackend.selectedModelId.value)
         AgentKind.LOCAL -> ModelChoice()
     })
 

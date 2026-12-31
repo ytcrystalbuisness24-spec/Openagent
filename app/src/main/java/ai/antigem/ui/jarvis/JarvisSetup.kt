@@ -204,7 +204,7 @@ private fun ToolConnection(
                 found = server != null
                 status = server?.error ?: server?.status
             }.onFailure { error = it.message ?: L.settings.dialog.pageUnavailable }
-            AgentKind.LOCAL -> Unit
+            AgentKind.CURSOR, AgentKind.LOCAL -> Unit
         }
         busy = false
     }

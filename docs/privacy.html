@@ -25,7 +25,7 @@
 
   <main class="container" style="padding: 48px 22px 64px; max-width: 860px;">
     <h1>Global Privacy Policy</h1>
-    <p class="lead">Effective Date: December 31, 2026 · Version: v1.2.0 · Application ID: <code>ai.openagt</code> · Data Controller: <strong>Hypron Technologies</strong> (<code>hyprontech.pvt.ltd@gmail.com</code>)</p>
+    <p class="lead">Effective Date: December 31, 2026 · Version: v1.3.0 · Application ID: <code>ai.openagt</code> · Data Controller: <strong>Hypron Technologies</strong> (<code>hyprontech.pvt.ltd@gmail.com</code>)</p>
 
     <article class="card" style="margin-bottom: 18px;">
       <h3>1. Scope &amp; Independent Client Status</h3>
@@ -34,8 +34,8 @@
 
     <article class="card" style="margin-bottom: 18px;">
       <h3>2. Data We Collect &amp; Google Play Data Safety Disclosure</h3>
-      <p><strong>a) Guest-First Mode:</strong> Openagent runs directly in on-device Guest Mode with zero Google, email, or password sign-up required inside the app itself. When connecting third-party CLI accounts (Antigravity, Codex, Claude Code, OpenCode, DeepSeek Harness), authentication goes directly to those providers.</p>
-      <p><strong>b) Hardware-Backed Local Credential Storage:</strong> Optional API keys (Universal Key, Gemini, OpenAI/Codex, Anthropic/Claude Code, DeepSeek Harness, OpenRouter, Groq, or custom OpenAI-compatible keys) are encrypted on-device using Android Keystore AES-256-GCM <code>EncryptedSharedPreferences</code>. Hypron Technologies never receives, collects, logs, or sells your API keys or prompts.</p>
+      <p><strong>a) Guest-First Mode:</strong> Openagent runs directly in on-device Guest Mode with zero Google, email, or password sign-up required inside the app itself. When connecting third-party CLI accounts (Antigravity, Codex, Claude Code, OpenCode, DeepSeek Harness, Cursor CLI), authentication goes directly to those providers via official OAuth or your API keys.</p>
+      <p><strong>b) Hardware-Backed Local Credential Storage:</strong> Optional API keys (Universal Key, Gemini, OpenAI/Codex, Anthropic/Claude Code, DeepSeek Harness, Cursor, OpenRouter, Groq, NVIDIA NIM, xAI, GitHub Models, Ollama Local, or custom OpenAI-compatible keys) are encrypted on-device using Android Keystore AES-256-GCM <code>EncryptedSharedPreferences</code> and can be wiped instantly anytime with <em>Clear All API Keys &amp; Reset Local Data</em> in Settings. Hypron Technologies never receives, collects, logs, or sells your API keys or prompts.</p>
       <p><strong>c) Local Workspace, Chats &amp; Offline PC Bridge:</strong> Conversation history, code files, custom commands, and terminal transcripts stay locally on your device (or your user-configured Connect to PC / Remote SSH server). When you explicitly enable <strong>Connect to PC</strong> over Local Wi-Fi / Hotspot or Bluetooth Direct (SPP/PAN), all traffic binds directly to your local network or paired Bluetooth device with a session PIN — zero cloud relays or external telemetry are used.</p>
       <p><strong>d) Public Plugin Catalog Metadata:</strong> The Plugin Hub fetches public read-only JSON indexes (GitHub, Anthropic Marketplace, Official MCP Registry, Smithery, SkillsMP) on demand or on a 24h refresh into an on-device SQLite FTS4 cache, sending zero personal or credential data.</p>
       <p><strong>e) Zero Advertising &amp; Zero Tracking:</strong> Openagent contains no third-party advertising SDKs, no banner or video ads, and no Advertising ID (<code>AD_ID</code>) collection.</p>
