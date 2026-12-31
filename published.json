@@ -1,20 +1,20 @@
 {
-  "version_code": 181,
-  "version_name": "1.1.0",
+  "version_code": 182,
+  "version_name": "1.2.0",
   "min_supported_version_code": 2,
   "changelog": [
-    "Openagent v1.1.0 by Hypron Technologies — v4 Autonomous Studio, 25k+ Unified Plugin Hub & Free Claude Code Options",
-    "Unified Multi-Agent Plugin Hub: 25,000+ lazy-indexed plugins, skills & MCP servers across Codex CLI, Claude Code, Antigravity (agy) & DeepSeek Harness (dsh) with 1-tap install",
-    "Claude Code Free Account Sign-Up & Instant API Key (Anthropic / OpenRouter / Universal) alongside Pro/Max OAuth",
-    "All 6 v4 Autonomous Features: Parallel Git Worktree Swarm, Self-Healing Mobile APK Builder, SQLite FTS5 Persistent Memory RAG, Jarvis Live Screen Co-Pilot, Visual Node Workflows & Smart Model Router",
-    "Native /btw side-questions without polluting main chat, /openagent help, prompt queueing across all 5 CLIs, Connect to PC, and zero-download built-in Termux Linux"
+    "Openagent v1.2.0 by Hypron Technologies — Offline Wi-Fi & Bluetooth Connect to PC, 25,000+ Multi-Agent Plugin Hub & Antigravity Gemini API Key",
+    "Offline Connect to PC & Two-Way Remote Control over Local Wi-Fi/Hotspot (HTTP + WebSocket + QR + 6-digit PIN) and Bluetooth Direct SPP/PAN (zero internet required)",
+    "Massive 25,000+ Multi-Agent Plugin Hub (SQLite FTS4 + Cursor Paging): aggregates 568+ Claude Code stats plugins, Official Anthropic & OpenAI Codex skills, SkillsMP/GitHub SKILL.md, Smithery & Official MCP Registries, OpenCode, Antigravity, DeepSeek & external x86_64/arm64 tools",
+    "Separate official plugin catalogs per CLI (Antigravity, Codex, Claude Code, OpenCode, DeepSeek Harness) + full x86_64 & arm64 device parity",
+    "Antigravity Official Google AI Studio Gemini API Key option restored right inside Antigravity settings & account card alongside Google OAuth"
   ],
   "is_critical": false,
-  "published_at": "2026-12-31T02:55:00Z",
+  "published_at": "2026-12-31T08:35:00Z",
   "assets": {
-    "Openagent-v1.1.0.apk": {
-      "size": 130332607,
-      "sha256": "0a118d42e16e93e8d992627df606c3f7b76a500fcf3cdb7a874da50a7faf97ad"
+    "Openagent-v1.2.0.apk": {
+      "size": 130363539,
+      "sha256": "8534b8ffa53b49206ab2bee84602b6eb1248a9b349ba627da6a1c88a8f7af527"
     }
   }
 }
