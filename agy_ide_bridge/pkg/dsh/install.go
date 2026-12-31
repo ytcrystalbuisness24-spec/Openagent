@@ -72,8 +72,8 @@ func (j *installJob) snapshot() map[string]interface{} {
 // installed next to the old one and only switched to once it is complete, fixed and checked: a failed update leaves
 // the working version in place.
 func (m *Manager) install(ctx context.Context, j *installJob) error {
-	if m.android() && runtime.GOARCH != "arm64" {
-		return fmt.Errorf("DeepSeek Harness is not supported on Android %s yet (only arm64 phones)", runtime.GOARCH)
+	if m.android() && runtime.GOARCH != "arm64" && runtime.GOARCH != "amd64" {
+		return fmt.Errorf("DeepSeek Harness is not supported on Android %s yet (requires 64-bit arm64 or x86_64)", runtime.GOARCH)
 	}
 	node, err := m.ensureNode(ctx, j)
 	if err != nil {
@@ -248,11 +248,14 @@ func (m *Manager) pnpmAdd(ctx context.Context, j *installJob, pnpm, dir string, 
 		// Android refuses hard links in app data (SELinux); pnpm would find that out and copy anyway
 		args = append(args, "--config.package-import-method=copy")
 	}
-	cmd := exec.CommandContext(ctx, pnpm, args...)
+	bin, prefixArgs := resolvePnpmCommand(pnpm, m.nodeBin(), m.termuxPrefix())
+	fullArgs := append(prefixArgs, args...)
+	cmd := exec.CommandContext(ctx, bin, fullArgs...)
 	cmd.Env = m.env()
 	if err := m.runCmdLogged(j, cmd, dir); err != nil {
 		return fmt.Errorf("pnpm install failed: %w", err)
 	}
+	m.ensurePnpmShim()
 	return nil
 }
 

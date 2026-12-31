@@ -195,7 +195,7 @@ for package in "$@"; do
         git|python|npm|zsh|clang|zip|unzip|curl) run command -v "$package" ;;
         ripgrep) run command -v rg ;;
         openssh) run command -v ssh ;;
-        nodejs-lts) run command -v node ;;
+        nodejs|nodejs-lts) run command -v node ;;
     esac
 done
 

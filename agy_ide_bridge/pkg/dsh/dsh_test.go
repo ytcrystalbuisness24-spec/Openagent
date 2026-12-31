@@ -1352,3 +1352,57 @@ func TestMemoryTranscriptDropsToolPayloadsAndKeepsCursor(t *testing.T) {
 		}
 	}
 }
+
+func TestResolvePnpmCommandShebanglessScript(t *testing.T) {
+	prefix := t.TempDir()
+	binDir := filepath.Join(prefix, "bin")
+	pkgDir := filepath.Join(prefix, "lib", "node_modules", "pnpm")
+	if err := os.MkdirAll(binDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(pkgDir, "bin"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	nodeBin := filepath.Join(binDir, "node")
+	shBin := filepath.Join(binDir, "sh")
+	if err := os.WriteFile(nodeBin, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(shBin, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	rawWrapper := filepath.Join(pkgDir, "pnpm")
+	if err := os.WriteFile(rawWrapper, []byte("# shebang-less sh wrapper\nexec node \"$0\" \"$@\"\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	pnpmLink := filepath.Join(binDir, "pnpm")
+	if err := os.Symlink("../lib/node_modules/pnpm/pnpm", pnpmLink); err != nil {
+		t.Fatal(err)
+	}
+
+	// 1. Without bin/pnpm.mjs or pnpm-native, falls back to sh <pnpm>
+	gotBin, gotArgs := resolvePnpmCommand(pnpmLink, nodeBin, prefix)
+	if gotBin != shBin || len(gotArgs) != 1 || gotArgs[0] != pnpmLink {
+		t.Fatalf("fallback sh: got (%q, %v)", gotBin, gotArgs)
+	}
+
+	// 2. With bin/pnpm.mjs present, runs via node <pkgDir>/bin/pnpm.mjs
+	mjsPath := filepath.Join(pkgDir, "bin", "pnpm.mjs")
+	if err := os.WriteFile(mjsPath, []byte("console.log('ok')\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gotBin, gotArgs = resolvePnpmCommand(pnpmLink, nodeBin, prefix)
+	if gotBin != nodeBin || len(gotArgs) != 1 || gotArgs[0] != mjsPath {
+		t.Fatalf("pnpm.mjs via node: got (%q, %v)", gotBin, gotArgs)
+	}
+
+	// 3. With ELF pnpm-native present, executes pnpm-native directly
+	nativePath := filepath.Join(pkgDir, "pnpm-native")
+	if err := os.WriteFile(nativePath, []byte("\x7fELFdummy"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	gotBin, gotArgs = resolvePnpmCommand(pnpmLink, nodeBin, prefix)
+	if gotBin != nativePath || len(gotArgs) != 0 {
+		t.Fatalf("native binary: got (%q, %v)", gotBin, gotArgs)
+	}
+}

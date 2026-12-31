@@ -26,10 +26,17 @@ func (m *Manager) termuxPrefix() string {
 func (m *Manager) android() bool { return m.termuxPrefix() != "" }
 
 // env is the environment dsh, Node and npm run with: the bridge's own, without NODE_OPTIONS (it would change how
-// dsh starts), with a TMPDIR (Android has no /tmp).
+// dsh starts), with a TMPDIR (Android has no /tmp), and the runtime bin shim dir prepended to PATH so shebang-less
+// pnpm wrappers never fail with ENOEXEC inside child_process.
 func (m *Manager) env() []string {
-	env := make([]string, 0, len(os.Environ())+1)
+	shimBin := filepath.Join(m.l.rtDir(), "bin")
+	hasShim := false
+	if fi, err := os.Stat(filepath.Join(shimBin, "pnpm")); err == nil && !fi.IsDir() {
+		hasShim = true
+	}
+	env := make([]string, 0, len(os.Environ())+2)
 	hasTmp := false
+	hasPath := false
 	for _, e := range os.Environ() {
 		if strings.HasPrefix(e, "NODE_OPTIONS=") {
 			continue
@@ -37,7 +44,19 @@ func (m *Manager) env() []string {
 		if strings.HasPrefix(e, "TMPDIR=") && len(e) > len("TMPDIR=") {
 			hasTmp = true
 		}
+		if hasShim && strings.HasPrefix(e, "PATH=") {
+			hasPath = true
+			rest := strings.TrimPrefix(e, "PATH=")
+			if rest != "" {
+				e = "PATH=" + shimBin + string(os.PathListSeparator) + rest
+			} else {
+				e = "PATH=" + shimBin
+			}
+		}
 		env = append(env, e)
+	}
+	if hasShim && !hasPath {
+		env = append(env, "PATH="+shimBin)
 	}
 	if p := m.termuxPrefix(); p != "" && !hasTmp {
 		env = append(env, "TMPDIR="+filepath.Join(p, "tmp"))
@@ -108,6 +127,88 @@ func (m *Manager) dshArgs(versionDir string, args ...string) []string {
 	return append([]string{"--expose-internals", "--require", m.l.preload(), binJS(versionDir)}, args...)
 }
 
+// isDirectlyExecutable reports whether path starts with an ELF header or a #! shebang so execve() can launch it.
+// Termux's pnpm 11/12 package ships a shebang-less sh wrapper that causes ENOEXEC ("exec format error") from Go/Node.
+func isDirectlyExecutable(path string) bool {
+	f, err := os.Open(path)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	var hdr [4]byte
+	n, err := f.Read(hdr[:])
+	if err != nil || n < 2 {
+		return false
+	}
+	if hdr[0] == '#' && hdr[1] == '!' {
+		return true
+	}
+	return n >= 4 && hdr[0] == 0x7f && hdr[1] == 'E' && hdr[2] == 'L' && hdr[3] == 'F'
+}
+
+// resolvePnpmCommand returns an execve-safe binary and leading args for pnpm, avoiding ENOEXEC on shebang-less scripts.
+func resolvePnpmCommand(pnpm, node, prefix string) (string, []string) {
+	resolved, err := filepath.EvalSymlinks(pnpm)
+	if err != nil || resolved == "" {
+		resolved = pnpm
+	}
+	dir := filepath.Dir(resolved)
+	nativeBin := filepath.Join(dir, "pnpm-native")
+	if isDirectlyExecutable(nativeBin) {
+		return nativeBin, nil
+	}
+	if isDirectlyExecutable(resolved) {
+		return pnpm, nil
+	}
+	if node != "" {
+		for _, rel := range []string{filepath.Join("bin", "pnpm.mjs"), filepath.Join("bin", "pnpm.cjs")} {
+			entry := filepath.Join(dir, rel)
+			if fi, statErr := os.Stat(entry); statErr == nil && !fi.IsDir() {
+				return node, []string{entry}
+			}
+		}
+	}
+	sh := "/bin/sh"
+	if prefix != "" {
+		cand := filepath.Join(prefix, "bin", "sh")
+		if fi, statErr := os.Stat(cand); statErr == nil && !fi.IsDir() {
+			sh = cand
+		}
+	}
+	return sh, []string{pnpm}
+}
+
+// ensurePnpmShim creates an execve-safe pnpm launcher in rt/bin/pnpm on Android when Termux's pnpm lacks a shebang.
+func (m *Manager) ensurePnpmShim() {
+	if !m.android() {
+		return
+	}
+	pnpm := m.pnpmBin()
+	if pnpm == "" {
+		return
+	}
+	bin, prefixArgs := resolvePnpmCommand(pnpm, m.nodeBin(), m.termuxPrefix())
+	sh := "/bin/sh"
+	if p := m.termuxPrefix(); p != "" {
+		cand := filepath.Join(p, "bin", "sh")
+		if fi, err := os.Stat(cand); err == nil && !fi.IsDir() {
+			sh = cand
+		}
+	}
+	var quoted []string
+	quoted = append(quoted, shellQuote(bin))
+	for _, a := range prefixArgs {
+		quoted = append(quoted, shellQuote(a))
+	}
+	content := fmt.Sprintf("#!%s\nexec %s \"$@\"\n", sh, strings.Join(quoted, " "))
+	shimPath := filepath.Join(m.l.rtDir(), "bin", "pnpm")
+	if cur, err := os.ReadFile(shimPath); err == nil && string(cur) == content {
+		_ = os.Chmod(shimPath, 0o755)
+		return
+	}
+	_ = writeFileAtomic(shimPath, []byte(content), 0o755)
+}
+
 // writeRuntimeFiles (re)writes what the bridge generates for dsh; unchanged files are left alone.
 func (m *Manager) writeRuntimeFiles() error {
 	files := map[string]string{
@@ -124,6 +225,7 @@ func (m *Manager) writeRuntimeFiles() error {
 			return err
 		}
 	}
+	m.ensurePnpmShim()
 	return nil
 }
 
