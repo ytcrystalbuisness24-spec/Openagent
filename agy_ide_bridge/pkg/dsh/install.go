@@ -530,7 +530,7 @@ func (f androidFix) apply(pkgDir string) error {
 	}
 	got, want := exportedNames(string(b)), exportedNames(f.content)
 	if strings.Join(got, ",") != strings.Join(want, ",") {
-		return fmt.Errorf("%s/%s changed: it exports [%s], AntiGem's replacement [%s]", f.pkg, f.file, strings.Join(got, ", "), strings.Join(want, ", "))
+		return fmt.Errorf("%s/%s changed: it exports [%s], Openagent's replacement [%s]", f.pkg, f.file, strings.Join(got, ", "), strings.Join(want, ", "))
 	}
 	return writeFileAtomic(path, []byte(f.content), 0o644)
 }

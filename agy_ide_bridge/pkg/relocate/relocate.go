@@ -93,10 +93,10 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 				changed, err := relocateDeb(p, rw)
 				mu.Lock()
 				if err != nil {
-					fmt.Fprintf(stderr, "AntiGem: could not adapt %s: %v\n", p, err)
+					fmt.Fprintf(stderr, "Openagent: could not adapt %s: %v\n", p, err)
 					failed = true
 				} else if changed {
-					fmt.Fprintf(stdout, "AntiGem: adapted %s for %s\n", p[strings.LastIndex(p, "/")+1:], *to)
+					fmt.Fprintf(stdout, "Openagent: adapted %s for %s\n", p[strings.LastIndex(p, "/")+1:], *to)
 				}
 				mu.Unlock()
 			}

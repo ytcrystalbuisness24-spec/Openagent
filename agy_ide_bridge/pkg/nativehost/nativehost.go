@@ -231,7 +231,7 @@ func Run(o Options) int {
 			}
 			c, path, err := Dial(paths)
 			if err != nil {
-				msg := "VS Code is not running the AntiGem browser bridge (" + err.Error() + ")"
+				msg := "VS Code is not running the Openagent browser bridge (" + err.Error() + ")"
 				if msg != lastErr {
 					status(false, "", msg)
 					lastErr = msg

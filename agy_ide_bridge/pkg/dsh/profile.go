@@ -162,7 +162,7 @@ const webLinkManifest = `{
   "name": "antigem-dsh-web",
   "version": "1.0.0",
   "private": true,
-  "description": "Written by AntiGem's bridge: opens the chat named in the link the app opens",
+  "description": "Written by Openagent's bridge: opens the chat named in the link the app opens",
   "type": "module",
   "exports": {
     ".": "./index.js",

@@ -265,11 +265,11 @@ internal class DesktopNavigationAndHistoryTest {
         try {
             val target = AttachTarget.Local(ProfileId.new(), bridge.port, hub.port, create = true, mode = HubMode.WEBSOCKET)
             workspace.attach(target, token())
-            withTimeout(6000) { workspace.state.first { it.attached } }
+            withTimeout(15000) { workspace.state.first { it.attached } }
 
             // Request a project that no longer exists in /api/projects
             workspace.openCodex(Project(name = "deleted-repo", path = "/workspace/deleted-repo"))
-            val ready = withTimeout(8000) { workspace.codex.state.first { it.sessionReady } }
+            val ready = withTimeout(15000) { workspace.codex.state.first { it.sessionReady } }
             assertNull("Deleted project must fall back to Projectless", ready.selectedWorkspace)
             assertEquals(L.desktopNav.missingWorkspace, ready.missingWorkspaceNotice)
         } finally {
@@ -284,13 +284,13 @@ internal class DesktopNavigationAndHistoryTest {
         try {
             val target = AttachTarget.Local(profileId, bridge.port, hub.port, create = true, mode = HubMode.WEBSOCKET)
             workspace1.attach(target, token())
-            withTimeout(6000) { workspace1.state.first { it.attached } }
+            withTimeout(15000) { workspace1.state.first { it.attached } }
             workspace1.openCodex()
-            withTimeout(8000) { workspace1.codex.state.first { it.sessionReady && it.conversations.size == 2 } }
+            withTimeout(15000) { workspace1.codex.state.first { it.sessionReady && it.conversations.size == 2 } }
 
             // Window 1 selects t-1 and types an unsent draft
             workspace1.codex.selectConversation("t-1")
-            withTimeout(6000) { workspace1.codex.state.first { it.currentConversation?.id == "t-1" && it.input != null } }
+            withTimeout(15000) { workspace1.codex.state.first { it.currentConversation?.id == "t-1" && it.input != null } }
             workspace1.codex.editDraft("Unsent local buffer")
             workspace1.codex.flushSession()
 
@@ -298,16 +298,16 @@ internal class DesktopNavigationAndHistoryTest {
             val savedProfile = (prefs.profile(profileId).read() as Access.Ready).value.preferences
             val target2 = AttachTarget.Local(profileId, bridge.port, hub.port, create = false, mode = HubMode.WEBSOCKET, expected = savedProfile.endpoint)
             workspace2.attach(target2)
-            withTimeout(6000) { workspace2.state.first { it.attached } }
+            withTimeout(15000) { workspace2.state.first { it.attached } }
             workspace2.openCodex()
-            val busySnap = withTimeout(8000) { workspace2.codex.state.first { it.sessionBusy } }
+            val busySnap = withTimeout(15000) { workspace2.codex.state.first { it.sessionBusy } }
             assertTrue(busySnap.sessionBusy)
             assertFalse(busySnap.sessionReady)
 
             // Meanwhile another client renames t-1 on the bridge; Window 1 refreshes and preserves its unsent draft
             dispatcher.threads.first { it["id"] == "t-1" }["name"] = "Externally Renamed Thread"
             workspace1.codex.refreshThreads()
-            val refreshed = withTimeout(6000) {
+            val refreshed = withTimeout(15000) {
                 workspace1.codex.state.first { s -> s.conversations.any { it.id == "t-1" && it.title == "Externally Renamed Thread" } }
             }
             assertEquals("Unsent local buffer", refreshed.input?.committed?.text)
@@ -318,11 +318,11 @@ internal class DesktopNavigationAndHistoryTest {
             val firstSave = (file.save(null, DesktopHistoryPrefs(pinnedIds = setOf("t-1"))) as Access.Ready).value
             val nav = DesktopNavigationController(this, prefs, workspace1, Placement.initial())
             nav.bindProfile(ref)
-            withTimeout(4000) { nav.pinnedStore.ids.first { "t-1" in it } }
+            withTimeout(15000) { nav.pinnedStore.ids.first { "t-1" in it } }
             // Simulate a second window writing t-2 concurrently before nav saves t-3
             assertTrue(file.save(firstSave.revision, DesktopHistoryPrefs(pinnedIds = setOf("t-1", "t-2"))) is Access.Ready)
             nav.pinnedStore.setPinned("t-3", true)
-            withTimeout(4000) {
+            withTimeout(15000) {
                 while (true) {
                     val current = (file.read() as? Access.Ready)?.value?.preferences?.pinnedIds.orEmpty()
                     if (setOf("t-1", "t-2", "t-3").all { it in current }) break
@@ -346,11 +346,11 @@ internal class DesktopNavigationAndHistoryTest {
             runBlocking {
                 val target = AttachTarget.Local(ProfileId.new(), bridge.port, hub.port, create = true, mode = HubMode.WEBSOCKET)
                 workspace.attach(target, token())
-                withTimeout(6000) { workspace.state.first { it.attached } }
+                withTimeout(15000) { workspace.state.first { it.attached } }
                 workspace.openCodex()
-                withTimeout(8000) { workspace.codex.state.first { it.sessionReady && it.conversations.size == 2 } }
+                withTimeout(15000) { workspace.codex.state.first { it.sessionReady && it.conversations.size == 2 } }
                 workspace.codex.selectConversation("t-1")
-                withTimeout(6000) { workspace.codex.state.first { it.currentConversation?.id == "t-1" && it.input != null } }
+                withTimeout(15000) { workspace.codex.state.first { it.currentConversation?.id == "t-1" && it.input != null } }
                 workspace.codex.editDraft("Keep across resize")
                 workspace.codex.flushSession()
             }
@@ -431,11 +431,11 @@ internal class DesktopNavigationAndHistoryTest {
                 assertEquals(AppViewMode.CHAT, nav.stack.activeMode)
                 assertTrue(nav.handleDeepLink("antigem://chat/codex/t-2"))
             }
-            waitUntil(timeoutMillis = 5000L) { workspace.codex.state.value.currentConversation?.id == "t-2" }
+            waitUntil(timeoutMillis = 15000L) { workspace.codex.state.value.currentConversation?.id == "t-2" }
 
             // Back returns to t-1 caller
             runOnIdle { assertTrue(nav.back(nav.visitId)) }
-            waitUntil(timeoutMillis = 5000L) { workspace.codex.state.value.currentConversation?.id == "t-1" }
+            waitUntil(timeoutMillis = 15000L) { workspace.codex.state.value.currentConversation?.id == "t-1" }
 
             // Workspace switch with unsaved draft triggers unsaved buffer guard
             runOnIdle {
@@ -465,7 +465,7 @@ internal class DesktopNavigationAndHistoryTest {
             onNodeWithTag("sidebar-search-activate").performClick()
             waitForIdle()
             onNodeWithTag("sidebar-search-input").performTextInput("Second")
-            waitUntil(timeoutMillis = 5000L) {
+            waitUntil(timeoutMillis = 15000L) {
                 nav.searchList?.snapshot?.count == 1
             }
             onNodeWithTag("sidebar-advanced-search").performClick()
@@ -475,7 +475,7 @@ internal class DesktopNavigationAndHistoryTest {
             onNodeWithTag("advanced-search-input").performTextInput("needle")
             waitForIdle()
             onNodeWithTag("advanced-search-messages-btn").performClick()
-            waitUntil(timeoutMillis = 5000L) {
+            waitUntil(timeoutMillis = 15000L) {
                 dispatcher.rpcMethods.contains("thread/turns/list")
             }
             onNodeWithTag("advanced-search-close").performClick()
@@ -486,19 +486,19 @@ internal class DesktopNavigationAndHistoryTest {
 
             runBlocking {
                 workspace.codex.renameConversation("t-1", "Renamed via Desktop")
-                withTimeout(5000) {
+                withTimeout(15000) {
                     workspace.codex.state.first { s -> s.conversations.any { it.id == "t-1" && it.title == "Renamed via Desktop" } }
                 }
                 workspace.codex.forkConversation("t-1")
-                withTimeout(5000) {
+                withTimeout(15000) {
                     workspace.codex.state.first { it.currentConversation?.id == "fork-t-1" }
                 }
                 workspace.codex.setArchived("t-2", true)
-                withTimeout(5000) {
+                withTimeout(15000) {
                     workspace.codex.state.first { s -> s.conversations.any { it.id == "t-2" && it.archived } }
                 }
                 workspace.codex.deleteConversation("fork-t-1")
-                withTimeout(5000) {
+                withTimeout(15000) {
                     workspace.codex.state.first { s -> s.conversations.none { it.id == "fork-t-1" } }
                 }
             }

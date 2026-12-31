@@ -15,7 +15,7 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-var unavailable = errors.New("AntiGem environment variables unavailable")
+var unavailable = errors.New("Openagent environment variables unavailable")
 
 func read(scope string) (map[string]string, error) {
 	if runtime.GOOS != "android" && os.Getenv("ANTIGEM_CHROOT") != "1" && scope != "global" {

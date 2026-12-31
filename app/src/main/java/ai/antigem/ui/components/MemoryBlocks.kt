@@ -8,7 +8,7 @@ object MemoryBlocks {
     fun matchesLang(lang: String): Boolean =
         lang.equals(LANG, ignoreCase = true) || lang.equals(LEGACY_LANG, ignoreCase = true)
 
-    fun containsBlockLang(text: String): Boolean =
+    fun containsBlockLang(text: CharSequence): Boolean =
         text.contains(LANG, ignoreCase = true) || text.contains(LEGACY_LANG, ignoreCase = true)
 
     private val block = Regex("(?m)^[ \\t]*```(?:$LANG|$LEGACY_LANG)[^\\n]*\\n[\\s\\S]*?^[ \\t]*```[ \\t]*$\\n?")
