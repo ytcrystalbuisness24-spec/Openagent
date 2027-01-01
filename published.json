@@ -18,29 +18,28 @@
     }
   },
   "beta": {
-    "version_code": 186,
-    "version_name": "3.0.0-beta.1",
-    "published_at": "2026-12-31T17:06:26Z",
+    "version_code": 187,
+    "version_name": "3.0.0-beta.2",
+    "published_at": "2027-01-01T14:58:19Z",
     "changelog": [
-      "Openagent v3.0.0-beta.1 — Cross-Platform Release (Android ARM64 / Chroot / x86_64 · Windows · Linux) & Complete Openagent Agent Identity",
-      "Added auto-detecting website downloader (auto-selects Windows, Linux, Android ARM64, or Android x86_64 build from visitor OS/CPU)",
-      "Fixed Windows desktop atomic queue replacement, NTFS symlink containment, and cross-platform path assertions in CI",
-      "Fixed DeepSeek Harness (dsh) pnpm exec format error (ENOEXEC on Termux shebang-less pnpm) and unlocked arm64 + x86_64 Android support",
-      "Connected Settings → Custom API Providers directly to Antigravity Keystore-backed Gemini API Key auth with clear 5h/7d OAuth vs API Billing quota separation",
-      "Purged remaining AntiGem prompt/service/UA/memory strings across agents, slash commands, Go bridge, and Desktop so agents consistently identify as Openagent"
+      "Openagent v3.0.0-beta.2 — Custom Adaptive Themes, 25+ Global AI API Presets & Unified CLI Auth",
+      "Added Custom User Theme Hex Seed (#RRGGBB) + curated swatches on Android & Desktop (Windows/Linux) with Auto-Adjust Contrast (WCAG legibility across Light & Dark modes)",
+      "Expanded Settings → Custom API Providers to 25 global & local presets (OpenRouter, DeepSeek, Mistral, Cohere, Perplexity, Together, Fireworks, Cerebras, SambaNova, Hugging Face, SiliconFlow, Moonshot, Zhipu GLM, Alibaba Qwen, Azure OpenAI, LM Studio, vLLM, Ollama, plus any custom URL)",
+      "Added searchable provider preset picker and expanded per-provider environment key mapping across all CLIs",
+      "Added Official OpenAI Platform Sign-Up link in Codex Account Settings so all 5 CLIs have native OAuth + company Sign-Up portals + Keystore BYOK"
     ],
     "assets": {
-      "Openagent-v3.0.0-beta.1.apk": {
-        "size": 136753271,
-        "sha256": "e02cf36288cafbf0bd9d08818457fd15611ba595017aa1ce2fc3bc62c77806ef"
+      "Openagent-v3.0.0-beta.2.apk": {
+        "size": 136737939,
+        "sha256": "305f8c70f767760c67fb1d26fd7bbda12c5fde7414626032078b0db7e0cc26f2"
       },
-      "Openagent-v3.0.0-beta.1-chroot.apk": {
-        "size": 142973839,
-        "sha256": "0b3539216836be818a5bcb6eb698b1a62a9040a283dbec0c37655418bd41c412"
+      "Openagent-v3.0.0-beta.2-chroot.apk": {
+        "size": 142975183,
+        "sha256": "532b1b18291ebd5f1b3d5f6400f5befa5b77d18cc60c23fd60009852f360a9d2"
       },
-      "Openagent-v3.0.0-beta.1-x86_64.apk": {
-        "size": 148092875,
-        "sha256": "62538dfd78de09616e9a2cc85476db60769a73199f5ab5bd41a2632db73e107d"
+      "Openagent-v3.0.0-beta.2-x86_64.apk": {
+        "size": 148098571,
+        "sha256": "17a7c6b5d996e20c9fbef9582d718b31a99078ba39dffa26bd8f11c6292b46bb"
       }
     }
   }
