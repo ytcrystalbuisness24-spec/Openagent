@@ -6,7 +6,7 @@
   const sub = document.getElementById('smart-download-sub');
   if (!btn || !pill || !sub) return;
 
-  const BETA_TAG = 'v3.0.0-beta.1';
+  const BETA_TAG = 'v3.0.0-beta.2';
   const BASE = `https://github.com/ytcrystalbuisness24-spec/Openagent/releases/download/${BETA_TAG}`;
   const TARGETS = {
     'android-arm64': {

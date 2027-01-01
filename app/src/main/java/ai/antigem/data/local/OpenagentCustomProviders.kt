@@ -287,10 +287,16 @@ object OpenagentCustomProviders {
         runCatching {
             val reqBuilder = Request.Builder().url(url).get()
             if (key.isNotEmpty()) {
-                when (spec.type) {
-                    CustomProviderType.ANTHROPIC_COMPAT -> {
+                when {
+                    spec.type == CustomProviderType.ANTHROPIC_COMPAT -> {
                         reqBuilder.header("x-api-key", key)
                         reqBuilder.header("anthropic-version", "2023-06-01")
+                    }
+                    base.contains("openai.azure.com", ignoreCase = true) -> {
+                        reqBuilder.header("api-key", key)
+                    }
+                    base.contains("generativelanguage.googleapis.com", ignoreCase = true) && !base.endsWith("/openai") -> {
+                        reqBuilder.header("x-goog-api-key", key)
                     }
                     else -> reqBuilder.header(spec.type.authHeaderName, "Bearer $key")
                 }
@@ -387,14 +393,28 @@ object OpenagentCustomProviders {
             }
 
             val targets = p.targetClis
+            val lowerUrl = p.baseUrl.lowercase(Locale.US)
             if (key.isNotBlank()) {
-                if ("deepseek" in targets || p.type == CustomProviderType.DEEPSEEK) {
+                if ("deepseek" in targets || p.type == CustomProviderType.DEEPSEEK || "api.deepseek.com" in lowerUrl) {
                     setIfUnset("DEEPSEEK_API_KEY", key)
                     setIfUnset("DEEPSEEK_BASE_URL", p.baseUrl)
                 }
-                if (p.type == CustomProviderType.OPENROUTER) {
+                if (p.type == CustomProviderType.OPENROUTER || "openrouter.ai" in lowerUrl) {
                     setIfUnset("OPENROUTER_API_KEY", key)
                 }
+                if ("groq.com" in lowerUrl) setIfUnset("GROQ_API_KEY", key)
+                if ("api.x.ai" in lowerUrl) setIfUnset("XAI_API_KEY", key)
+                if ("mistral.ai" in lowerUrl) setIfUnset("MISTRAL_API_KEY", key)
+                if ("cohere." in lowerUrl) setIfUnset("COHERE_API_KEY", key)
+                if ("perplexity.ai" in lowerUrl) setIfUnset("PERPLEXITY_API_KEY", key)
+                if ("together.xyz" in lowerUrl) setIfUnset("TOGETHER_API_KEY", key)
+                if ("fireworks.ai" in lowerUrl) setIfUnset("FIREWORKS_API_KEY", key)
+                if ("cerebras.ai" in lowerUrl) setIfUnset("CEREBRAS_API_KEY", key)
+                if ("sambanova.ai" in lowerUrl) setIfUnset("SAMBANOVA_API_KEY", key)
+                if ("nvidia.com" in lowerUrl) setIfUnset("NVIDIA_API_KEY", key)
+                if ("huggingface.co" in lowerUrl) setIfUnset("HF_TOKEN", key)
+                if ("openai.azure.com" in lowerUrl) setIfUnset("AZURE_OPENAI_API_KEY", key)
+                if ("models.inference.ai.azure.com" in lowerUrl) setIfUnset("GITHUB_TOKEN", key)
                 if ("antigravity" in targets && p.type == CustomProviderType.GOOGLE_COMPAT) {
                     setIfUnset("GEMINI_API_KEY", key)
                 }

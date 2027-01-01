@@ -90,4 +90,17 @@ class EtaAppearanceTest {
         assertEquals(day.surfaceContainer, day.surfaceVariant)
         assertEquals(Color.White, day.background)
     }
+
+    @Test fun customHexSeedAndAutoContrastAdjustReadabilitySafely() {
+        val custom = EtaAppearance.read(mapOf(
+            "eta_version" to 1,
+            "eta_monet" to true,
+            "eta_custom_seed" to 0xFFFACC15L,
+            "eta_auto_contrast" to true
+        ))
+        assertEquals(Color(0xFFFACC15.toInt()), custom.seedColor(30) { error("Custom seed queried system") })
+        val brightScheme = lightColorScheme(primary = Color(0xFFFACC15), onPrimary = Color.White).withAutoContrast(dark = false)
+        // Bright yellow primary must switch to dark readable ink under auto-contrast
+        assertEquals(Color(0xFF0F172A), brightScheme.onPrimary)
+    }
 }

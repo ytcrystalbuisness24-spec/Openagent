@@ -23,7 +23,7 @@ data class PrimaryCliSpec(
 object OpenagentFreeCliCatalog {
 
     const val COMPANY_NAME = "Hypron Technologies"
-    const val DISPLAY_VERSION = "v3.0.0-beta.1"
+    const val DISPLAY_VERSION = "v3.0.0-beta.2"
     const val WEBSITE_URL = Constants.WEBSITE_URL
     const val COMMANDS_URL = Constants.COMMANDS_URL
     const val PRIVACY_URL = Constants.PRIVACY_POLICY_URL

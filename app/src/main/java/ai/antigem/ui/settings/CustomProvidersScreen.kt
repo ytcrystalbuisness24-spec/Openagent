@@ -80,14 +80,31 @@ private data class BuiltInProviderPreset(
 )
 
 private val BUILT_IN_PRESETS = listOf(
-    BuiltInProviderPreset("Gemini", CustomProviderType.GOOGLE_COMPAT, "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
+    BuiltInProviderPreset("Google Gemini", CustomProviderType.GOOGLE_COMPAT, "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"),
     BuiltInProviderPreset("OpenAI", CustomProviderType.OPENAI_COMPAT, "https://api.openai.com/v1", "gpt-4o"),
     BuiltInProviderPreset("Anthropic", CustomProviderType.ANTHROPIC_COMPAT, "https://api.anthropic.com/v1", "claude-sonnet-4-20250514"),
+    BuiltInProviderPreset("OpenRouter", CustomProviderType.OPENROUTER, "https://openrouter.ai/api/v1", "anthropic/claude-sonnet-4"),
+    BuiltInProviderPreset("DeepSeek", CustomProviderType.DEEPSEEK, "https://api.deepseek.com/v1", "deepseek-chat"),
+    BuiltInProviderPreset("xAI (Grok)", CustomProviderType.OPENAI_COMPAT, "https://api.x.ai/v1", "grok-3"),
     BuiltInProviderPreset("Groq", CustomProviderType.OPENAI_COMPAT, "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+    BuiltInProviderPreset("Mistral AI", CustomProviderType.OPENAI_COMPAT, "https://api.mistral.ai/v1", "mistral-large-latest"),
+    BuiltInProviderPreset("Cohere", CustomProviderType.OPENAI_COMPAT, "https://api.cohere.ai/compatibility/v1", "command-a-03-2025"),
+    BuiltInProviderPreset("Perplexity", CustomProviderType.OPENAI_COMPAT, "https://api.perplexity.ai", "sonar-pro"),
+    BuiltInProviderPreset("Together AI", CustomProviderType.OPENAI_COMPAT, "https://api.together.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct-Turbo"),
+    BuiltInProviderPreset("Fireworks AI", CustomProviderType.OPENAI_COMPAT, "https://api.fireworks.ai/inference/v1", "accounts/fireworks/models/deepseek-v3"),
+    BuiltInProviderPreset("Cerebras", CustomProviderType.OPENAI_COMPAT, "https://api.cerebras.ai/v1", "llama-3.3-70b"),
+    BuiltInProviderPreset("SambaNova", CustomProviderType.OPENAI_COMPAT, "https://api.sambanova.ai/v1", "Meta-Llama-3.3-70B-Instruct"),
     BuiltInProviderPreset("NVIDIA NIM", CustomProviderType.OPENAI_COMPAT, "https://integrate.api.nvidia.com/v1", "meta/llama-3.1-70b-instruct"),
-    BuiltInProviderPreset("xAI", CustomProviderType.OPENAI_COMPAT, "https://api.x.ai/v1", "grok-3"),
     BuiltInProviderPreset("GitHub Models", CustomProviderType.OPENAI_COMPAT, "https://models.inference.ai.azure.com", "gpt-4o"),
-    BuiltInProviderPreset("Ollama (Local)", CustomProviderType.CUSTOM, "http://localhost:11434/v1", "qwen2.5-coder:7b")
+    BuiltInProviderPreset("Hugging Face", CustomProviderType.OPENAI_COMPAT, "https://router.huggingface.co/v1", "Qwen/Qwen2.5-Coder-32B-Instruct"),
+    BuiltInProviderPreset("SiliconFlow", CustomProviderType.OPENAI_COMPAT, "https://api.siliconflow.cn/v1", "deepseek-ai/DeepSeek-V3"),
+    BuiltInProviderPreset("Moonshot (Kimi)", CustomProviderType.OPENAI_COMPAT, "https://api.moonshot.ai/v1", "moonshot-v1-128k"),
+    BuiltInProviderPreset("Zhipu GLM", CustomProviderType.OPENAI_COMPAT, "https://open.bigmodel.cn/api/paas/v4", "glm-4-plus"),
+    BuiltInProviderPreset("Alibaba Qwen", CustomProviderType.OPENAI_COMPAT, "https://dashscope-intl.aliyuncs.com/compatible-mode/v1", "qwen-plus"),
+    BuiltInProviderPreset("Azure OpenAI", CustomProviderType.OPENAI_COMPAT, "https://YOUR_RESOURCE.openai.azure.com/openai/v1", "gpt-4o"),
+    BuiltInProviderPreset("Ollama (Local)", CustomProviderType.CUSTOM, "http://localhost:11434/v1", "qwen2.5-coder:7b"),
+    BuiltInProviderPreset("LM Studio (Local)", CustomProviderType.CUSTOM, "http://127.0.0.1:1234/v1", "local-model"),
+    BuiltInProviderPreset("vLLM (Local)", CustomProviderType.CUSTOM, "http://127.0.0.1:8000/v1", "default")
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -336,6 +353,7 @@ private fun CustomProviderEditorDialog(
     }
     var targetClis by remember { mutableStateOf(initial.targetClis) }
     var syncToAgy by remember { mutableStateOf(true) }
+    var presetQuery by remember { mutableStateOf("") }
     var testing by remember { mutableStateOf(false) }
     var testResult by remember { mutableStateOf<CustomProviderTestResult?>(null) }
 
@@ -363,9 +381,21 @@ private fun CustomProviderEditorDialog(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("Quick Cloud & Local Presets (Settings Only)", fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                Text("Global & Local Provider Presets (${BUILT_IN_PRESETS.size} + Any Custom URL)", fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                OutlinedTextField(
+                    value = presetQuery,
+                    onValueChange = { presetQuery = it },
+                    label = { Text("Search provider presets (e.g. OpenRouter, DeepSeek, Mistral, Ollama)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                val filteredPresets = remember(presetQuery) {
+                    val q = presetQuery.trim()
+                    if (q.isEmpty()) BUILT_IN_PRESETS
+                    else BUILT_IN_PRESETS.filter { it.label.contains(q, true) || it.baseUrl.contains(q, true) || it.defaultModel.contains(q, true) }
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    BUILT_IN_PRESETS.forEach { preset ->
+                    filteredPresets.forEach { preset ->
                         FilterChip(
                             selected = name == preset.label && baseUrl == preset.baseUrl,
                             onClick = {

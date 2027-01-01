@@ -36,7 +36,16 @@ internal data class DesktopAppearancePrefs(
     val chatFont: String = FontOption.DEFAULT.name,
     val customAppFontPath: String? = null,
     val customChatFontPath: String? = null,
+    val customSeedHex: String? = null,
+    val autoContrast: Boolean = true,
 ) {
+    private fun validHexOrNull(): String? {
+        val raw = customSeedHex?.trim()?.removePrefix("#") ?: return null
+        return if (raw.length == 6 && raw.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }) {
+            "#${raw.uppercase()}"
+        } else null
+    }
+
     fun isValid(): Boolean =
         themeMode in DesktopThemeMode.ALL &&
             appFontScale.isFinite() && appFontScale in FontScaleDefaults.APP_MIN..FontScaleDefaults.APP_MAX &&
@@ -45,7 +54,8 @@ internal data class DesktopAppearancePrefs(
             Accent.entries.any { it.name.equals(accent, ignoreCase = true) } &&
             GlassStrength.entries.any { it.name.equals(glassStrength, ignoreCase = true) } &&
             FontOption.entries.any { it.name.equals(appFont, ignoreCase = true) } &&
-            FontOption.entries.any { it.name.equals(chatFont, ignoreCase = true) }
+            FontOption.entries.any { it.name.equals(chatFont, ignoreCase = true) } &&
+            (customSeedHex == null || validHexOrNull() != null)
 
     fun normalized(): DesktopAppearancePrefs = copy(
         themeMode = themeMode.uppercase().takeIf { it in DesktopThemeMode.ALL } ?: DesktopThemeMode.SYSTEM,
@@ -56,6 +66,7 @@ internal data class DesktopAppearancePrefs(
         glassStrength = resolvedStrength().name,
         appFont = resolvedAppFont().name,
         chatFont = resolvedChatFont().name,
+        customSeedHex = validHexOrNull(),
     )
 
     fun resolvedPalette(): Palette =
@@ -73,10 +84,15 @@ internal data class DesktopAppearancePrefs(
     fun resolvedChatFont(): FontOption =
         FontOption.entries.firstOrNull { it.name.equals(chatFont, ignoreCase = true) } ?: FontOption.DEFAULT
 
-    fun toEtaAppearance(): EtaAppearance = EtaAppearance(
-        monet = monet,
-        palette = resolvedPalette(),
-        accent = resolvedAccent(),
-        pureBlack = pureBlack,
-    )
+    fun toEtaAppearance(): EtaAppearance {
+        val seedArgb = validHexOrNull()?.removePrefix("#")?.toLongOrNull(16)?.let { 0xFF000000L or it }
+        return EtaAppearance(
+            monet = monet,
+            palette = resolvedPalette(),
+            accent = resolvedAccent(),
+            pureBlack = pureBlack,
+            customSeedArgb = seedArgb,
+            autoContrast = autoContrast,
+        )
+    }
 }

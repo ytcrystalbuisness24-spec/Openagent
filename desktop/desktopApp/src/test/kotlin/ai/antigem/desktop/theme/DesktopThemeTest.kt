@@ -153,4 +153,10 @@ class DesktopThemeTest {
         assertEquals(listOf("newchat", "more"), wide.visible)
         assertEquals(listOf("ide"), wide.hidden)
     }
+
+    @Test
+    fun customDesktopHexSeedWorksAcrossAllPlatforms() {
+        val custom = DesktopAppearancePrefs(monet = true, customSeedHex = "#10B981", autoContrast = true).toEtaAppearance()
+        assertEquals(Color(0xFF10B981), custom.seedColor(sdk = 30) { error("Custom hex must not query Android dynamic colors") })
+    }
 }

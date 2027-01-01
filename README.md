@@ -4,10 +4,10 @@
 
 # Openagent
 
-### By **Hypron Technologies** (`ai.openagt` · Stable `v1.3.1` · Beta `v3.0.0-beta.1`)
+### By **Hypron Technologies** (`ai.openagt` · Stable `v1.3.1` · Beta `v3.0.0-beta.2`)
 
 [![Release v1.3.1](https://img.shields.io/badge/Stable-v1.3.1-2563EB?style=for-the-badge)](https://github.com/ytcrystalbuisness24-spec/Openagent/releases/tag/v1.3.1)
-[![Beta v3.0.0-beta.1](https://img.shields.io/badge/Beta-v3.0.0--beta.1-7C3AED?style=for-the-badge)](https://github.com/ytcrystalbuisness24-spec/Openagent/releases/tag/v3.0.0-beta.1)
+[![Beta v3.0.0-beta.2](https://img.shields.io/badge/Beta-v3.0.0--beta.2-7C3AED?style=for-the-badge)](https://github.com/ytcrystalbuisness24-spec/Openagent/releases/tag/v3.0.0-beta.2)
 [![Android API 24-36](https://img.shields.io/badge/Android-7.0_to_16+-10B981?style=for-the-badge)](https://website-eight-lilac-65.vercel.app/)
 [![License GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-7C3AED?style=for-the-badge)](LICENSE)
 [![Zero Ads](https://img.shields.io/badge/Ads-0%25_Ad--Free-00B4D8?style=for-the-badge)](docs/privacy.html)
@@ -34,13 +34,12 @@
 
 ---
 
-## What's New in v3.0.0-beta.1 (Beta) & v1.3.1 (Stable)
+## What's New in v3.0.0-beta.2 (Beta) & v1.3.1 (Stable)
 
-0. **Cross-Platform v3.0.0-beta.1 (Android · Windows · Linux) & Complete Openagent Identity:**
-   - **Auto-Detecting Website Downloads:** Automatically detects Windows, Linux, Android ARM64, or Android x86_64 visitors on `website-eight-lilac-65.vercel.app`.
-   - **Antigravity Gemini API Key Bridge & Quota Separation:** Directly links **Settings → Custom API Providers** to Antigravity's Keystore-backed `AgyProvider` socket auth, keeping **Google OAuth (5h/7d quota)** separate from **Gemini API Key billing**.
-   - **Windows & Linux Fixes:** Fixed `QueueFiles` atomic replacement, NTFS symlink containment, `dsh` `pnpm` `exec format error` (`ENOEXEC`), and unlocked `arm64` + `x86_64` Android support.
-   - **Full Openagent Rebranding:** Purged remaining `"AntiGem"` strings across agent prompts, slash commands, Go bridge logs, and Desktop so every AI agent identifies as **Openagent**.
+0. **Custom Adaptive Themes, 25+ Global AI API Presets & Cross-Platform `v3.0.0-beta.2` (Android · Windows · Linux):**
+   - **Custom User Themes + Auto-Contrast:** Pick any `#RRGGBB` hex color or swatch on Android & Desktop (`Windows`/`Linux`); Openagent automatically adapts Light/Dark surfaces and WCAG text/code contrast.
+   - **All-World AI API Keys:** 25 searchable cloud & local presets (OpenAI, Anthropic, Gemini, OpenRouter, DeepSeek, Mistral, Cohere, Perplexity, Together, Fireworks, Cerebras, SambaNova, NVIDIA NIM, Hugging Face, SiliconFlow, Moonshot, Zhipu GLM, Qwen, Azure OpenAI, Ollama, LM Studio, vLLM, + custom URLs) synced cleanly across CLIs.
+   - **Auto-Detecting Website & Unified Official CLI Auth:** Visitors on `website-eight-lilac-65.vercel.app` get auto-detected Android/Windows/Linux downloads, and all 5 CLIs include native OAuth + company Sign-Up portals + Keystore BYOK.
 
 1. **Native Connect to PC & Clean Drawer Navigation:**
    - Restored the clean native Connect to PC experience and pinned **Connect to PC** directly inside the left hamburger drawer right alongside **Mini Apps** and **Accounts**.

@@ -111,5 +111,14 @@ class DesktopAppearancePrefsTest {
         assertEquals(GlassStrength.STANDARD, normalized.resolvedStrength())
         assertEquals(FontOption.DEFAULT, normalized.resolvedAppFont())
         assertEquals(FontOption.DEFAULT, normalized.resolvedChatFont())
+
+        val badHex = DesktopAppearancePrefs(monet = true, customSeedHex = "not-hex")
+        assertFalse(badHex.isValid())
+        assertEquals(null, badHex.normalized().customSeedHex)
+
+        val goodHex = DesktopAppearancePrefs(monet = true, customSeedHex = "2563eb", autoContrast = true)
+        assertTrue(goodHex.isValid())
+        assertEquals("#2563EB", goodHex.normalized().customSeedHex)
+        assertEquals(0xFF2563EBL, goodHex.toEtaAppearance().customSeedArgb)
     }
 }

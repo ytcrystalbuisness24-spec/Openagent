@@ -30,7 +30,7 @@ class OpenagentFreeQuotaTest {
 
     @Test
     fun catalogMetadataAndLinuxBootstrapMatchSpec() {
-        assertEquals("v3.0.0-beta.1", OpenagentFreeCliCatalog.DISPLAY_VERSION)
+        assertEquals("v3.0.0-beta.2", OpenagentFreeCliCatalog.DISPLAY_VERSION)
         assertEquals(Constants.PRIVACY_POLICY_URL, OpenagentFreeCliCatalog.PRIVACY_URL)
         assertEquals(Constants.TERMS_URL, OpenagentFreeCliCatalog.TERMS_URL)
         assertEquals("hyprontech.pvt.ltd@gmail.com", OpenagentFreeCliCatalog.SUPPORT_EMAIL)

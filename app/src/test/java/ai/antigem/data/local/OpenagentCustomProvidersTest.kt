@@ -180,5 +180,21 @@ class OpenagentCustomProvidersTest {
         val res = CustomProviderTestResult(ok = true, statusCode = 200, message = "HTTP 200 OK · 120ms", latencyMs = 120L)
         assertEquals(120L, res.latencyMs)
         assertTrue(res.ok)
+
+        val mistralEnv = OpenagentCustomProviders.buildEnvExports(
+            resolved = listOf(
+                ResolvedCustomProvider(
+                    CustomProviderSpec(
+                        id = "mistral_eu",
+                        displayName = "Mistral AI",
+                        type = CustomProviderType.OPENAI_COMPAT,
+                        baseUrl = "https://api.mistral.ai/v1",
+                        modelId = "mistral-large-latest"
+                    ),
+                    "sk-mistral-1"
+                )
+            )
+        )
+        assertEquals("sk-mistral-1", mistralEnv["MISTRAL_API_KEY"])
     }
 }

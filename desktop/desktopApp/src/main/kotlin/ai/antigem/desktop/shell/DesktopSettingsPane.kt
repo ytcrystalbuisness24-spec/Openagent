@@ -12,9 +12,12 @@ import ai.antigem.theme.ChatType
 import ai.antigem.theme.EtaSurface
 import ai.antigem.theme.LocalBaseScheme
 import ai.antigem.theme.Palette
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -27,8 +30,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -255,8 +263,8 @@ private fun DesktopAppearanceSettingsContent(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     listOf(Accent.BLUE, Accent.TEAL, Accent.GREEN, Accent.ORANGE, Accent.PURPLE).forEach { accent ->
                         FilterChip(
-                            selected = appearance.accent.equals(accent.name, ignoreCase = true),
-                            onClick = { onChange(appearance.copy(accent = accent.name.lowercase())) },
+                            selected = appearance.customSeedHex == null && appearance.accent.equals(accent.name, ignoreCase = true),
+                            onClick = { onChange(appearance.copy(accent = accent.name.lowercase(), customSeedHex = null)) },
                             label = { Text(accent.name.lowercase().replaceFirstChar(Char::uppercase)) },
                         )
                     }
@@ -264,6 +272,44 @@ private fun DesktopAppearanceSettingsContent(
                 SettingsSwitchRow(L.settings.eta.black, appearance.pureBlack) {
                     onChange(appearance.copy(pureBlack = it))
                 }
+            }
+            var hexInput by remember(appearance.customSeedHex) {
+                mutableStateOf(appearance.customSeedHex ?: "#2563EB")
+            }
+            val parsedHex = hexInput.trim().removePrefix("#").takeIf {
+                it.length == 6 && it.all { c -> c in '0'..'9' || c in 'a'..'f' || c in 'A'..'F' }
+            }?.let { "#${it.uppercase()}" }
+            Text("Custom User Theme (#RRGGBB)", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                listOf("#2563EB", "#10B981", "#F97316", "#4F46E5", "#EC4899", "#06B6D4").forEach { hex ->
+                    val argb = (0xFF000000L or hex.removePrefix("#").toLong(16)).toInt()
+                    val selected = appearance.monet && appearance.customSeedHex == hex
+                    Box(
+                        Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(Color(argb))
+                            .border(if (selected) 2.5.dp else 1.dp, if (selected) colors.onSurface else colors.outline, CircleShape)
+                            .clickable {
+                                hexInput = hex
+                                onChange(appearance.copy(monet = true, customSeedHex = hex))
+                            }
+                    )
+                }
+                OutlinedTextField(
+                    value = hexInput,
+                    onValueChange = { hexInput = it.take(7) },
+                    singleLine = true,
+                    modifier = Modifier.width(120.dp),
+                    label = { Text("Hex") },
+                )
+                Button(
+                    enabled = parsedHex != null,
+                    onClick = { parsedHex?.let { onChange(appearance.copy(monet = true, customSeedHex = it)) } },
+                ) { Text("Apply") }
+            }
+            SettingsSwitchRow("Auto-adjust theme & contrast", appearance.autoContrast) {
+                onChange(appearance.copy(autoContrast = it))
             }
             SettingsSwitchRow(L.settings.eta.effects, appearance.blurEffects) {
                 onChange(appearance.copy(blurEffects = it))

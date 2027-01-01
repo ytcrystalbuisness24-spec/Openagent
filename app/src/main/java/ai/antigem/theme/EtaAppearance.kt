@@ -39,7 +39,9 @@ internal data class EtaAppearance(
     val monet: Boolean = false,
     val palette: Palette = Palette.TONAL_SPOT,
     val accent: Accent = Accent.SYSTEM,
-    val pureBlack: Boolean = false
+    val pureBlack: Boolean = false,
+    val customSeedArgb: Long? = null,
+    val autoContrast: Boolean = true
 ) {
     companion object {
         fun restore(values: Map<String, *>, save: (EtaAppearance) -> Unit): EtaAppearance {
@@ -52,7 +54,9 @@ internal data class EtaAppearance(
             monet = values["eta_monet"] == true,
             palette = Palette.entries.firstOrNull { it.name.lowercase() == values["eta_palette"] } ?: Palette.TONAL_SPOT,
             accent = Accent.entries.firstOrNull { it.name.lowercase() == values["eta_accent"] } ?: Accent.SYSTEM,
-            pureBlack = values["eta_black"] == true
+            pureBlack = values["eta_black"] == true,
+            customSeedArgb = (values["eta_custom_seed"] as? Number)?.toLong()?.and(0xFFFFFFFFL),
+            autoContrast = values["eta_auto_contrast"] != false
         )
     }
 }
@@ -71,6 +75,7 @@ internal fun EtaAppearance.colorMode(dark: Boolean, system: Boolean): ColorSchem
 internal inline fun EtaAppearance.seedColor(sdk: Int, systemPrimary: () -> Color): Color? =
     when {
         !monet -> null
+        customSeedArgb != null -> Color((customSeedArgb or 0xFF000000L).toInt())
         accent != Accent.SYSTEM -> accent.seed
         sdk < 31 -> Accent.BLUE.seed
         palette == Palette.TONAL_SPOT -> null
@@ -103,12 +108,43 @@ internal fun buildBaseScheme(
     val name = remember(languageVersion, appearance, dark) { appearance.summary(dark) }
     // Controller results precede the mutable copy held by MiuixTheme.
     return remember(raw, dark, appearance, name) {
-        val colors = if (dark && appearance.monet && appearance.pureBlack) {
+        var colors = if (dark && appearance.monet && appearance.pureBlack) {
             raw.copy(background = Color.Black, surface = Color.Black)
         } else raw
+        if (appearance.monet && appearance.autoContrast) {
+            colors = colors.withAutoContrast(dark)
+        }
         EtaScheme(colors, dark, name)
     }
 }
+
+private fun contrastRatio(a: Color, b: Color): Float {
+    val l1 = a.luminance()
+    val l2 = b.luminance()
+    val bright = maxOf(l1, l2)
+    val dim = minOf(l1, l2)
+    return (bright + 0.05f) / (dim + 0.05f)
+}
+
+private fun bestReadableInk(background: Color, preferred: Color, darkMode: Boolean): Color {
+    if (contrastRatio(background, preferred) >= 4.5f) return preferred
+    val lightInk = Color(0xFFF8FAFC)
+    val darkInk = Color(0xFF0F172A)
+    return if (contrastRatio(background, lightInk) >= contrastRatio(background, darkInk)) lightInk else darkInk
+}
+
+/**
+ * Automatically tunes text & container foreground contrast to keep WCAG AA legibility (>= 4.5:1)
+ * for any user-selected custom theme color in both Light and Dark modes.
+ */
+internal fun Colors.withAutoContrast(dark: Boolean): Colors = copy(
+    onPrimary = bestReadableInk(primary, onPrimary, dark),
+    onPrimaryContainer = bestReadableInk(primaryContainer, onPrimaryContainer, dark),
+    onSurface = bestReadableInk(surface, onSurface, dark),
+    onBackground = bestReadableInk(background, onBackground, dark),
+    onSurfaceVariantSummary = if (contrastRatio(surface, onSurfaceVariantSummary) >= 4.5f) onSurfaceVariantSummary
+        else onSurface.copy(alpha = if (dark) 0.78f else 0.74f)
+)
 
 internal fun Colors.homeChat(appearance: EtaAppearance, dark: Boolean): Colors = when {
     !dark -> copy(surfaceVariant = if (appearance.monet) surfaceContainer else Color(0xFFF3F3F3))

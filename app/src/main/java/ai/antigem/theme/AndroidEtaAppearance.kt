@@ -9,11 +9,14 @@ import top.yukonga.miuix.kmp.theme.platformDynamicColors
 
 internal fun EtaAppearance.save(prefs: SharedPreferences) {
     // A single edit makes the version and the complete selection durable together.
-    prefs.edit().putBoolean("eta_monet", monet)
+    val edit = prefs.edit().putBoolean("eta_monet", monet)
         .putString("eta_palette", palette.name.lowercase())
         .putString("eta_accent", accent.name.lowercase())
         .putBoolean("eta_black", pureBlack)
-        .putInt("eta_version", 1).apply()
+        .putBoolean("eta_auto_contrast", autoContrast)
+        .putInt("eta_version", 1)
+    if (customSeedArgb != null) edit.putLong("eta_custom_seed", customSeedArgb) else edit.remove("eta_custom_seed")
+    edit.apply()
 }
 
 @Composable

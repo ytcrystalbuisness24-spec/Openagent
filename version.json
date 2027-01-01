@@ -11,15 +11,14 @@
   ],
   "is_critical": false,
   "beta": {
-    "version_code": 186,
-    "version_name": "3.0.0-beta.1",
+    "version_code": 187,
+    "version_name": "3.0.0-beta.2",
     "changelog": [
-      "Openagent v3.0.0-beta.1 — Cross-Platform Release (Android ARM64 / Chroot / x86_64 · Windows · Linux) & Complete Openagent Agent Identity",
-      "Added auto-detecting website downloader (auto-selects Windows, Linux, Android ARM64, or Android x86_64 build from visitor OS/CPU)",
-      "Fixed Windows desktop atomic queue replacement, NTFS symlink containment, and cross-platform path assertions in CI",
-      "Fixed DeepSeek Harness (dsh) pnpm exec format error (ENOEXEC on Termux shebang-less pnpm) and unlocked arm64 + x86_64 Android support",
-      "Connected Settings → Custom API Providers directly to Antigravity Keystore-backed Gemini API Key auth with clear 5h/7d OAuth vs API Billing quota separation",
-      "Purged remaining AntiGem prompt/service/UA/memory strings across agents, slash commands, Go bridge, and Desktop so agents consistently identify as Openagent"
+      "Openagent v3.0.0-beta.2 — Custom Adaptive Themes, 25+ Global AI API Presets & Unified CLI Auth",
+      "Added Custom User Theme Hex Seed (#RRGGBB) + curated swatches on Android & Desktop (Windows/Linux) with Auto-Adjust Contrast (WCAG legibility across Light & Dark modes)",
+      "Expanded Settings → Custom API Providers to 25 global & local presets (OpenRouter, DeepSeek, Mistral, Cohere, Perplexity, Together, Fireworks, Cerebras, SambaNova, Hugging Face, SiliconFlow, Moonshot, Zhipu GLM, Alibaba Qwen, Azure OpenAI, LM Studio, vLLM, Ollama, plus any custom URL)",
+      "Added searchable provider preset picker and expanded per-provider environment key mapping across all CLIs",
+      "Added Official OpenAI Platform Sign-Up link in Codex Account Settings so all 5 CLIs have native OAuth + company Sign-Up portals + Keystore BYOK"
     ]
   }
 }

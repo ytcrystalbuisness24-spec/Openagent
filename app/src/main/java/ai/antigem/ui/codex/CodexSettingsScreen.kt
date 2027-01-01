@@ -287,6 +287,9 @@ fun CodexSettingsScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
                         ) { Text(if (apiKeyAuth) L.codex.settings.switchToChatgpt else L.codex.settings.signInWithChatgpt) }
                         if (!remote) TextButton(onClick = { backend.startLogin(deviceCode = true) }) { Text(L.codex.settings.useACode) }
+                        TextButton(onClick = { open("https://platform.openai.com") }) {
+                            Text("Official OpenAI Sign Up / Console")
+                        }
                     }
                     Text(
                         if (remote) L.codex.settings.theServerIsRemoteYouGet
